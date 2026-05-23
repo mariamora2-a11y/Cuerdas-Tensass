@@ -1,0 +1,135 @@
+
+<script>
+// ===== GRAPH UTILITIES =====
+function setupHDCanvas(id){const c=document.getElementById(id);if(!c)return null;const dpr=window.devicePixelRatio||2;const rect=c.getBoundingClientRect();c.width=rect.width*dpr;c.height=rect.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return{c,ctx,W:rect.width,H:rect.height}}
+function drawAxes(ctx,W,H,pad,xLabel,yLabel,xMax,yMax){
+ctx.strokeStyle='#888078';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+// Grid
+ctx.strokeStyle='rgba(176,122,224,0.15)';ctx.lineWidth=0.5;
+for(let i=1;i<=8;i++){const x=pad+i*(W-2*pad)/8;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,H-pad);ctx.stroke();const y=pad+i*(H-2*pad)/8;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText(xLabel,W/2,H-8);ctx.save();ctx.translate(12,(H)/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+// Ticks
+ctx.fillStyle='#888078';ctx.font='11px Inter';
+for(let i=0;i<=8;i++){const x=pad+i*(W-2*pad)/8;ctx.textAlign='center';ctx.fillText((xMax*i/8).toFixed(1),x,H-pad+16);const y=H-pad-i*(H-2*pad)/8;ctx.textAlign='right';ctx.fillText((yMax*i/8).toFixed(1),pad-6,y+4)}}
+function exportGraph(id){const c=document.getElementById(id);const link=document.createElement('a');link.download=id+'.png';link.href=c.toDataURL('image/png');link.click()}
+
+// ===== GRAPH 1: NORMAL MODES y(x,t) =====
+let g1Modes=[true,true,true,true];
+function toggleG1Mode(n){g1Modes[n-1]=!g1Modes[n-1];updateGraph1()}
+function resetGraph1(){document.getElementById('g1-time').value=0;g1Modes=[true,true,true,true];updateGraph1()}
+function updateGraph1(){const tVal=+document.getElementById('g1-time').value/100;document.getElementById('g1-time-val').textContent=tVal.toFixed(2)+' s';
+const r=setupHDCanvas('graph1-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Posición x/L','y(x,t)',1.0,1.5);
+const colors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF'];const names=['n=1','n=2','n=3','n=4'];
+const plotW=W-2*pad,plotH=H-2*pad;
+for(let m=0;m<4;m++){if(!g1Modes[m])continue;const n=m+1;ctx.beginPath();ctx.strokeStyle=colors[m];ctx.lineWidth=2.5;ctx.shadowBlur=8;ctx.shadowColor=colors[m];
+for(let px=0;px<=plotW;px++){const xn=px/plotW;const y=Math.sin(n*Math.PI*xn)*Math.cos(n*tVal*Math.PI*2);const sy=H-pad-plotH*(y+1.5)/3;if(px===0)ctx.moveTo(pad+px,sy);else ctx.lineTo(pad+px,sy)}ctx.stroke();ctx.shadowBlur=0;
+// Nodes
+for(let i=0;i<=n;i++){const x=pad+i*(plotW/n);const sy=H-pad-plotH*1.5/3;ctx.beginPath();ctx.arc(x,sy,4,0,Math.PI*2);ctx.fillStyle='#FFAA80';ctx.fill()}
+// Antinodes
+for(let i=0;i<n;i++){const xn=(i+0.5)/n;const x=pad+xn*plotW;const y=Math.sin(n*Math.PI*xn)*Math.cos(n*tVal*Math.PI*2);const sy=H-pad-plotH*(y+1.5)/3;ctx.beginPath();ctx.arc(x,sy,4,0,Math.PI*2);ctx.fillStyle='#80C8FF';ctx.fill()}}
+// Legend
+ctx.font='bold 11px Inter';for(let i=0;i<4;i++){const lx=pad+10+i*90,ly=pad+15;ctx.fillStyle=colors[i];ctx.fillRect(lx,ly-6,14,3);ctx.fillStyle=g1Modes[i]?'#3A3028':'#ccc';ctx.textAlign='left';ctx.fillText(names[i],lx+18,ly)}}
+
+// ===== GRAPH 2: FREQUENCY VS MODE =====
+function resetGraph2(){document.getElementById('g2-f1').value=50;updateGraph2()}
+function updateGraph2(){const f1=+document.getElementById('g2-f1').value;document.getElementById('g2-f1-val').textContent=f1+' Hz';
+const r=setupHDCanvas('graph2-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Modo n','Frecuencia (Hz)',8,f1*8);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Trend line
+ctx.beginPath();ctx.strokeStyle='#FFAA80';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+ctx.moveTo(pad,H-pad);ctx.lineTo(pad+plotW,H-pad-plotH);ctx.stroke();ctx.setLineDash([]);
+// Points
+for(let n=1;n<=8;n++){const x=pad+n*plotW/8;const y=H-pad-n*plotH/8;
+ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#B07AE0';ctx.shadowBlur=10;ctx.shadowColor='rgba(176,122,224,0.4)';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle='#7B3FA0';ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillText(`${(n*f1).toFixed(0)}`,x,y-14)}
+// Second string (comparison)
+for(let n=1;n<=8;n++){const x=pad+n*plotW/8;const f2=f1*0.7;const y=H-pad-n*f2*plotH/(f1*8);
+ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle='#80E0B0';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke()}
+// Legend
+ctx.font='bold 12px Inter';ctx.fillStyle='#B07AE0';ctx.fillRect(W-180,pad+10,14,4);ctx.fillStyle='#3A3028';ctx.textAlign='left';ctx.fillText('Cuerda 1',W-162,pad+16);
+ctx.fillStyle='#80E0B0';ctx.fillRect(W-180,pad+28,14,4);ctx.fillStyle='#3A3028';ctx.fillText('Cuerda 2 (0.7×)',W-162,pad+34)}
+
+// ===== GRAPH 3: VELOCITY VS TENSION =====
+function resetGraph3(){document.getElementById('g3-mu').value=10;updateGraph3()}
+function updateGraph3(){const mu=+document.getElementById('g3-mu').value/1000;document.getElementById('g3-mu-val').textContent=mu.toFixed(3)+' kg/m';
+const r=setupHDCanvas('graph3-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const Tmax=500,vmax=Math.sqrt(Tmax/mu)*1.1;
+drawAxes(ctx,W,H,pad,'Tensión T (N)','Velocidad v (m/s)',Tmax,vmax);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Fill under curve
+ctx.beginPath();ctx.moveTo(pad,H-pad);
+for(let px=0;px<=plotW;px++){const T=px/plotW*Tmax;const v=Math.sqrt(T/mu);const y=H-pad-v/vmax*plotH;ctx.lineTo(pad+px,y)}
+ctx.lineTo(pad+plotW,H-pad);ctx.closePath();
+const grd=ctx.createLinearGradient(0,pad,0,H-pad);grd.addColorStop(0,'rgba(255,170,128,0.3)');grd.addColorStop(1,'rgba(255,170,128,0.02)');ctx.fillStyle=grd;ctx.fill();
+// Curve
+ctx.beginPath();ctx.strokeStyle='#FFAA80';ctx.lineWidth=3;ctx.shadowBlur=12;ctx.shadowColor='rgba(255,170,128,0.5)';
+for(let px=0;px<=plotW;px++){const T=px/plotW*Tmax;const v=Math.sqrt(T/mu);const y=H-pad-v/vmax*plotH;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Moving point
+const Tcur=250;const vcur=Math.sqrt(Tcur/mu);const px=pad+Tcur/Tmax*plotW;const py=H-pad-vcur/vmax*plotH;
+ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle='#B07AE0';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke();
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='left';ctx.fillText(`v(${Tcur}N) = ${vcur.toFixed(1)} m/s`,px+14,py-8)}
+
+// ===== GRAPH 4: DISPLACEMENT WITH DAMPING =====
+function resetGraph4(){document.getElementById('g4-x0').value=50;document.getElementById('g4-gamma').value=20;updateGraph4()}
+function updateGraph4(){const x0=+document.getElementById('g4-x0').value/100;const gamma=+document.getElementById('g4-gamma').value/100;
+document.getElementById('g4-x0-val').textContent=x0.toFixed(2)+' L';document.getElementById('g4-gamma-val').textContent=gamma.toFixed(2);
+const r=setupHDCanvas('graph4-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Tiempo t (s)','Desplazamiento y',5,1.5);
+const plotW=W-2*pad,plotH=H-2*pad;const sinFactor=Math.sin(Math.PI*x0);
+// Envelope
+ctx.beginPath();ctx.strokeStyle='#FFB0CC';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+for(let px=0;px<=plotW;px++){const t=px/plotW*5;const env=sinFactor*Math.exp(-gamma*t);const y=H-pad-plotH*(env+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();
+// Negative envelope
+ctx.beginPath();for(let px=0;px<=plotW;px++){const t=px/plotW*5;const env=-sinFactor*Math.exp(-gamma*t);const y=H-pad-plotH*(env+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.setLineDash([]);
+// Main curve
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=2.5;ctx.shadowBlur=8;ctx.shadowColor='rgba(176,122,224,0.4)';
+for(let px=0;px<=plotW;px++){const t=px/plotW*5;const y_val=sinFactor*Math.exp(-gamma*t)*Math.cos(2*Math.PI*2*t);const y=H-pad-plotH*(y_val+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Legend
+ctx.font='bold 11px Inter';ctx.fillStyle='#B07AE0';ctx.fillRect(W-200,pad+10,14,3);ctx.fillStyle='#3A3028';ctx.textAlign='left';ctx.fillText('Oscilación amortiguada',W-182,pad+16);
+ctx.fillStyle='#FFB0CC';ctx.fillRect(W-200,pad+26,14,3);ctx.fillStyle='#3A3028';ctx.fillText('Envolvente',W-182,pad+32)}
+
+// ===== GRAPH 5: FOURIER SPECTRUM =====
+function updateGraph5(){const amps=[];for(let i=1;i<=6;i++){const v=+document.getElementById(`g5-a${i}`).value/100;amps.push(v);document.getElementById(`g5-a${i}-val`).textContent=v.toFixed(1)}
+// Bars
+const r1=setupHDCanvas('graph5b-canvas');if(!r1)return;const{ctx:ctx1,W:W1,H:H1}=r1;const pad=50;
+ctx1.fillStyle='#FFF8F0';ctx1.fillRect(0,0,W1,H1);
+const colors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF','#FFB0CC','#E0D080'];
+const barW=(W1-2*pad)/8,plotH=H1-2*pad;
+drawAxes(ctx1,W1,H1,pad,'Armónico','Amplitud',7,1.2);
+for(let i=0;i<6;i++){const x=pad+(i+1)*barW;const h=amps[i]/1.2*plotH;ctx1.fillStyle=colors[i];ctx1.shadowBlur=amps[i]>0.5?12:0;ctx1.shadowColor=colors[i];ctx1.fillRect(x-barW*0.3,H1-pad-h,barW*0.6,h);ctx1.shadowBlur=0;
+ctx1.fillStyle='#7B3FA0';ctx1.font='bold 11px Inter';ctx1.textAlign='center';ctx1.fillText(`f${i+1}`,x,H1-pad+16)}
+// Resultant wave
+const r2=setupHDCanvas('graph5a-canvas');if(!r2)return;const{ctx:ctx2,W:W2,H:H2}=r2;
+ctx2.fillStyle='#FAF0FF';ctx2.fillRect(0,0,W2,H2);
+const pW=W2-2*pad,cy=H2/2;
+ctx2.beginPath();ctx2.strokeStyle='#7B3FA0';ctx2.lineWidth=2.5;ctx2.shadowBlur=8;ctx2.shadowColor='rgba(123,63,160,0.3)';
+for(let px=0;px<=pW;px++){const x=px/pW;let y=0;for(let i=0;i<6;i++)y+=amps[i]*Math.sin((i+1)*2*Math.PI*x);
+const maxA=amps.reduce((a,b)=>a+b,0)||1;const sy=cy-y/maxA*(H2*0.4);if(px===0)ctx2.moveTo(pad+px,sy);else ctx2.lineTo(pad+px,sy)}ctx2.stroke();ctx2.shadowBlur=0;
+ctx2.fillStyle='#7B3FA0';ctx2.font='bold 12px Inter';ctx2.textAlign='left';ctx2.fillText('Onda resultante (suma de armónicos)',pad,16)}
+
+// ===== GRAPH 6: HEAT MAP =====
+function updateGraph6(){const n=+document.getElementById('g6-n').value;document.getElementById('g6-n-val').textContent=n;
+const r=setupHDCanvas('graph6-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Draw heat map
+const imgData=ctx.createImageData(plotW,plotH);
+for(let py=0;py<plotH;py++){for(let px=0;px<plotW;px++){const x=px/plotW;const t=py/plotH;const y=Math.sin(n*Math.PI*x)*Math.cos(n*2*Math.PI*t);
+let r_,g,b;if(y>0){r_=255;g=Math.round(240-y*200);b=Math.round(200-y*120)}else if(y<0){r_=Math.round(200+y*100);g=Math.round(230+y*30);b=255}else{r_=255;g=248;b=240}
+const idx=(py*plotW+px)*4;imgData.data[idx]=r_;imgData.data[idx+1]=g;imgData.data[idx+2]=b;imgData.data[idx+3]=255}}
+ctx.putImageData(imgData,pad,pad);
+// Border
+ctx.strokeStyle='#888078';ctx.lineWidth=1.5;ctx.strokeRect(pad,pad,plotW,plotH);
+// Labels
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText('Posición x/L',W/2,H-8);ctx.save();ctx.translate(12,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Tiempo t/T',0,0);ctx.restore();
+// Color bar
+const barX=W-pad+10,barW_=20;for(let py=0;py<plotH;py++){const v=(plotH/2-py)/(plotH/2);ctx.fillStyle=v>0?`rgb(255,${Math.round(240-v*200)},${Math.round(200-v*120)})`:`rgb(${Math.round(200+v*100)},${Math.round(230+v*30)},255)`;ctx.fillRect(barX,pad+py,barW_,1)}
+ctx.strokeStyle='#888';ctx.strokeRect(barX,pad,barW_,plotH);ctx.fillStyle='#7B3FA0';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('+1',barX+barW_+4,pad+10);ctx.fillText('0',barX+barW_+4,pad+plotH/2+4);ctx.fillText('-1',barX+barW_+4,pad+plotH-2);
+// Click handler for tooltip
+const canvas=document.getElementById('graph6-canvas');canvas.onclick=function(e){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width;const my=(e.clientY-rect.top)/rect.height;const px_=(mx*W-pad)/plotW;const py_=(my*H-pad)/plotH;if(px_<0||px_>1||py_<0||py_>1)return;const yv=Math.sin(n*Math.PI*px_)*Math.cos(n*2*Math.PI*py_);document.getElementById('graph6-tooltip').innerHTML=`x/L = ${px_.toFixed(3)}, t/T = ${py_.toFixed(3)} → <strong>y(x,t) = ${yv.toFixed(4)}</strong>`}}
+</script>
+</body>
+</html>

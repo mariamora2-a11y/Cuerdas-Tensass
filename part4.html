@@ -1,0 +1,101 @@
+
+<!-- PAGE 9: GRAPHS 1-3 -->
+<div class="page" data-page="9">
+<h2 class="chapter-title">📊 Capítulo 8: Gráficas Interactivas HD — Parte I</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 1: Modos Normales y(x,t)</h3>
+<canvas id="graph1-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Tiempo t:</label><input type="range" id="g1-time" min="0" max="628" value="0" oninput="updateGraph1()"><span class="val" id="g1-time-val">0.00 s</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn" onclick="toggleG1Mode(1)" id="g1m1" style="background:var(--lila)">n=1</button>
+<button class="sim-btn" onclick="toggleG1Mode(2)" id="g1m2" style="background:var(--melocoton)">n=2</button>
+<button class="sim-btn" onclick="toggleG1Mode(3)" id="g1m3" style="background:var(--menta-accent)">n=3</button>
+<button class="sim-btn" onclick="toggleG1Mode(4)" id="g1m4" style="background:var(--celeste)">n=4</button>
+<button class="sim-btn secondary" onclick="resetGraph1()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph1-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 2: Frecuencia vs Modo (fₙ = n·f₁)</h3>
+<canvas id="graph2-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>f₁ fundamental (Hz):</label><input type="range" id="g2-f1" min="10" max="200" value="50" oninput="updateGraph2()"><span class="val" id="g2-f1-val">50 Hz</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph2()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph2-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 3: Velocidad vs Tensión v = √(T/μ)</h3>
+<canvas id="graph3-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="g3-mu" min="1" max="50" value="10" oninput="updateGraph3()"><span class="val" id="g3-mu-val">0.010 kg/m</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph3()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph3-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 10: GRAPHS 4-5 -->
+<div class="page" data-page="10">
+<h2 class="chapter-title">📊 Capítulo 9: Gráficas Interactivas HD — Parte II</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 4: Desplazamiento vs Tiempo con Amortiguamiento</h3>
+<canvas id="graph4-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Posición x₀:</label><input type="range" id="g4-x0" min="0" max="100" value="50" oninput="updateGraph4()"><span class="val" id="g4-x0-val">0.50 L</span></div>
+<div class="slider-group"><label>Amortiguamiento γ:</label><input type="range" id="g4-gamma" min="0" max="100" value="20" oninput="updateGraph4()"><span class="val" id="g4-gamma-val">0.20</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph4()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph4-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 5: Espectro de Armónicos (Síntesis de Fourier)</h3>
+<canvas id="graph5a-canvas" width="800" height="200" style="width:100%;cursor:crosshair"></canvas>
+<canvas id="graph5b-canvas" width="800" height="250" style="width:100%;cursor:crosshair;margin-top:12px"></canvas>
+<div class="slider-group"><label>A₁:</label><input type="range" id="g5-a1" min="0" max="100" value="100" oninput="updateGraph5()"><span class="val" id="g5-a1-val">1.0</span></div>
+<div class="slider-group"><label>A₂:</label><input type="range" id="g5-a2" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a2-val">0.0</span></div>
+<div class="slider-group"><label>A₃:</label><input type="range" id="g5-a3" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a3-val">0.0</span></div>
+<div class="slider-group"><label>A₄:</label><input type="range" id="g5-a4" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a4-val">0.0</span></div>
+<div class="slider-group"><label>A₅:</label><input type="range" id="g5-a5" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a5-val">0.0</span></div>
+<div class="slider-group"><label>A₆:</label><input type="range" id="g5-a6" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a6-val">0.0</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="exportGraph('graph5b-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 11: GRAPH 6 + HEAT MAP -->
+<div class="page" data-page="11">
+<h2 class="chapter-title">🗺️ Capítulo 10: Mapa de Calor y Espectro</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 6: Mapa de Calor y(x,t)</h3>
+<canvas id="graph6-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Modo n:</label><input type="range" id="g6-n" min="1" max="6" value="1" oninput="updateGraph6()"><span class="val" id="g6-n-val">1</span></div>
+<div id="graph6-tooltip" style="text-align:center;margin:8px 0;font-weight:500;color:var(--lila-dark);min-height:24px"></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="exportGraph('graph6-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones Generales</h3>
+<ul style="margin-left:20px">
+<li>Las cuerdas tensas son sistemas fundamentales en la física ondulatoria que ilustran principios universales de ondas.</li>
+<li>La velocidad de propagación \(v = \sqrt{T/\mu}\) conecta las propiedades mecánicas del medio con el comportamiento ondulatorio.</li>
+<li>Las ondas estacionarias y los modos normales explican cómo los instrumentos musicales producen tonos definidos.</li>
+<li>La superposición de armónicos permite reconstruir cualquier forma de onda periódica (Síntesis de Fourier).</li>
+<li>La resonancia es crucial tanto en la música como en la ingeniería, donde puede ser beneficiosa o destructiva.</li>
+<li>El amortiguamiento controla la disipación de energía y limita las amplitudes de resonancia.</li>
+</ul>
+</div>
+</div>
+</div><!-- end book-container -->
+
+<!-- FOOTER -->
+<div id="footer">© María Fernanda Mora | Salomé Muñoz</div>

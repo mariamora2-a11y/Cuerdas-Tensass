@@ -1,0 +1,906 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno — Cuerdas Tensas</title>
+<meta name="description" content="Cuaderno interactivo de Física Ondulatoria: Cuerdas Tensas, modos de vibración, ondas estacionarias y armónicos.">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#FFF8F0;--lila-soft:#F3E8FF;--celeste-soft:#E8F4FF;--menta:#E8FFF5;
+--lila-border:#C8A0E8;--lila:#B07AE0;--melocoton:#FFAA80;
+--rosa:#FFB0CC;--celeste:#80C8FF;--lila-dark:#7B3FA0;
+--melocoton-dark:#C06030;--text:#3A3028;--border-lila:#D4B0F0;
+--menta-accent:#80E0B0;--rosa-bright:#FF80AA;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:#f0e8f8;color:var(--text);line-height:1.75;overflow:hidden}
+/* BOOK CONTAINER */
+#book-container{position:relative;width:100%;height:calc(100vh - 90px);margin-top:42px;perspective:1200px;overflow:hidden}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg);backface-visibility:hidden;transition:transform 0.6s ease-in-out,box-shadow 0.6s ease-in-out;transform-origin:left center;overflow-y:auto;padding:32px 48px 80px;display:none}
+.page.active{display:block;transform:rotateY(0deg);z-index:2}
+.page.flip-out{display:block;transform:rotateY(-180deg);box-shadow:-10px 0 30px rgba(176,122,224,0.3);z-index:3}
+.page.flip-in{display:block;transform:rotateY(0deg);z-index:2}
+.page.hidden-right{transform:rotateY(0deg);display:none}
+/* TOOLBAR */
+#toolbar{position:fixed;top:0;left:0;right:0;height:42px;background:rgba(255,255,255,0.95);border-bottom:2px solid var(--border-lila);display:flex;align-items:center;padding:0 16px;z-index:1000;gap:8px;backdrop-filter:blur(10px)}
+#toolbar button{border:1.5px solid var(--border-lila);background:white;color:var(--lila-dark);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;transition:all 0.2s}
+#toolbar button:hover{background:var(--lila-soft);transform:translateY(-1px)}
+#toolbar button.active-tool{background:var(--lila);color:white;border-color:var(--lila-dark)}
+.hl-color-btn{width:26px;height:26px;border-radius:50%!important;padding:0!important;border:2px solid #ccc!important;cursor:pointer}
+.hl-color-btn.sel{border-color:var(--lila-dark)!important;box-shadow:0 0 6px var(--lila)}
+#progress-bar{position:fixed;bottom:40px;left:0;right:0;height:4px;background:rgba(200,160,240,0.2);z-index:999}
+#progress-fill{height:100%;background:linear-gradient(90deg,var(--lila),var(--melocoton));transition:width 0.4s;border-radius:0 2px 2px 0}
+/* FOOTER */
+#footer{position:fixed;bottom:0;left:0;right:0;height:40px;background:linear-gradient(90deg,#E8D5FF,#FFD4B0);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--lila);z-index:999;font-weight:500}
+/* NAV BUTTONS */
+.nav-btn{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(176,122,224,0.15);border:1.5px solid var(--border-lila);color:var(--lila-dark);font-size:20px;cursor:pointer;z-index:998;display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+.nav-btn:hover{background:var(--lila);color:white;transform:translateY(-50%) scale(1.1)}
+#prev-btn{left:12px}
+#next-btn{right:12px}
+/* COVER */
+.cover-page{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#FFF8F0 0%,#F0E0FF 50%,#FFF8F0 100%);padding:40px;position:relative;overflow:hidden}
+.cover-page h1{font-family:'Outfit',sans-serif;font-size:3.2rem;color:var(--lila-dark);text-shadow:2px 3px 8px rgba(255,176,204,0.4);margin-bottom:8px;letter-spacing:2px;z-index:2}
+.cover-page .subtitle{font-size:1.3rem;color:var(--melocoton-dark);font-weight:500;z-index:2;margin-bottom:24px}
+.cover-page .authors{font-size:1rem;color:var(--lila);font-weight:500;z-index:2;margin-top:24px}
+#cover-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* DECORATIVE FLOATS */
+.float-dot{position:absolute;border-radius:50%;opacity:0.3;animation:floatDot 6s ease-in-out infinite}
+@keyframes floatDot{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.2)}}
+/* CHAPTER STYLES */
+.chapter-title{font-family:'Outfit',sans-serif;font-size:2rem;color:var(--lila-dark);border-bottom:3px solid var(--lila);padding-bottom:8px;margin-bottom:20px;text-shadow:1px 2px 6px rgba(255,176,204,0.25)}
+.section-title{font-size:1.4rem;color:var(--melocoton-dark);font-weight:600;margin:20px 0 12px}
+.section-box{border-radius:14px;padding:24px;margin:20px 0;position:relative}
+.bg-celeste{background:var(--celeste-soft)}
+.bg-cream{background:var(--bg)}
+.bg-menta{background:var(--menta);border:2px solid var(--lila-border)}
+.bg-melocoton{background:#FFF0E8}
+.bg-lila{background:var(--lila-soft)}
+.bg-rosa{background:#FFF0F5}
+.formula-box{background:var(--menta);border:2px solid var(--lila-border);border-radius:12px;padding:20px;margin:16px 0;text-align:center;font-size:1.15rem}
+.highlight-box{background:#FFF8E0;border-left:4px solid var(--melocoton);border-radius:0 12px 12px 0;padding:16px 20px;margin:16px 0;font-style:italic;color:#6B5A30}
+.result-box{background:linear-gradient(135deg,#FFF0F5,#F3E8FF);border:2px dashed var(--rosa);border-radius:14px;padding:20px;margin:16px 0;text-align:center}
+.note-correction{background:#F3E8FF;border-left:4px solid var(--lila);border-radius:0 8px 8px 0;padding:10px 16px;margin:8px 0;font-size:0.9rem;color:#7B3FA0}
+/* INTERACTIVE ELEMENTS */
+.sim-container{background:var(--lila-soft);border-radius:16px;padding:24px;margin:20px 0}
+.sim-container canvas{border-radius:12px;display:block;margin:0 auto}
+.slider-group{margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slider-group label{min-width:120px;font-weight:500;color:var(--lila-dark);font-size:0.95rem}
+.slider-group input[type=range]{flex:1;min-width:150px;accent-color:var(--lila);height:6px}
+.slider-group .val{min-width:80px;font-weight:600;color:var(--melocoton-dark);font-size:0.95rem}
+.sim-btn{background:var(--lila);color:white;border:none;border-radius:10px;padding:8px 20px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all 0.2s;margin:4px}
+.sim-btn:hover{background:var(--lila-dark);transform:translateY(-1px)}
+.sim-btn.secondary{background:white;color:var(--lila-dark);border:1.5px solid var(--border-lila)}
+/* GRAPH CONTAINER */
+.graph-container{background:white;border:2px solid var(--border-lila);border-radius:16px;padding:20px;margin:20px 0;position:relative}
+.graph-container canvas{border-radius:10px;display:block;margin:0 auto;cursor:crosshair}
+.graph-toolbar{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+/* INDEX */
+.index-list{list-style:none;padding:0}
+.index-list li{padding:12px 20px;margin:6px 0;background:white;border-radius:12px;border:1.5px solid var(--border-lila);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px}
+.index-list li:hover{background:var(--lila-soft);transform:translateX(8px);box-shadow:0 4px 12px rgba(176,122,224,0.15)}
+.index-list .idx-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.toc-num{font-weight:700;color:var(--lila-dark);min-width:30px}
+/* SCROLLBAR */
+.page::-webkit-scrollbar{width:8px}
+.page::-webkit-scrollbar-track{background:rgba(200,160,240,0.1);border-radius:4px}
+.page::-webkit-scrollbar-thumb{background:var(--border-lila);border-radius:4px}
+.page::-webkit-scrollbar-thumb:hover{background:var(--lila)}
+/* MINI CANVAS GRID */
+.harmonics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.harmonic-card{border-radius:12px;padding:12px;cursor:pointer;transition:all 0.3s;text-align:center;border:2px solid transparent}
+.harmonic-card:hover{transform:scale(1.03);box-shadow:0 4px 16px rgba(176,122,224,0.2)}
+.harmonic-card.expanded{grid-column:1/-1;padding:20px}
+.harmonic-card canvas{border-radius:8px;width:100%;max-height:120px}
+/* Highlight styles */
+.user-hl-yellow{background:rgba(255,230,100,0.55);border-radius:2px;padding:0 1px}
+.user-hl-lila{background:rgba(200,160,255,0.5);border-radius:2px;padding:0 1px}
+.user-hl-menta{background:rgba(100,220,170,0.5);border-radius:2px;padding:0 1px}
+/* Two column layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.harmonics-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page{padding:16px 16px 80px}.harmonics-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- TOOLBAR -->
+<div id="toolbar">
+<button onclick="goToPage(0)" title="Portada">🏠</button>
+<button onclick="goToPage(1)" title="Índice">📑</button>
+<span style="width:1px;height:24px;background:var(--border-lila)"></span>
+<button id="hl-toggle" onclick="toggleHighlight()">✏️ Subrayar</button>
+<button class="hl-color-btn sel" style="background:rgba(255,230,100,0.55)" onclick="setHlColor(0,this)" title="Amarillo"></button>
+<button class="hl-color-btn" style="background:rgba(200,160,255,0.5)" onclick="setHlColor(1,this)" title="Lila"></button>
+<button class="hl-color-btn" style="background:rgba(100,220,170,0.5)" onclick="setHlColor(2,this)" title="Menta"></button>
+<button onclick="clearHighlights()" title="Borrar subrayados">🗑️</button>
+<span style="flex:1"></span>
+<button onclick="toggleFullscreen()">⛶</button>
+<span id="page-indicator" style="font-size:13px;color:var(--lila-dark);font-weight:600"></span>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+
+<!-- NAV -->
+<button class="nav-btn" id="prev-btn" onclick="prevPage()">❮</button>
+<button class="nav-btn" id="next-btn" onclick="nextPage()">❯</button>
+
+<!-- BOOK -->
+<div id="book-container">
+
+<!-- PAGE 0: COVER -->
+<div class="page cover-page active" data-page="0">
+<canvas id="cover-canvas"></canvas>
+<div class="float-dot" style="width:60px;height:60px;background:var(--lila);top:10%;left:15%;animation-delay:0s"></div>
+<div class="float-dot" style="width:40px;height:40px;background:var(--melocoton);top:20%;right:20%;animation-delay:1s"></div>
+<div class="float-dot" style="width:50px;height:50px;background:var(--rosa);bottom:25%;left:25%;animation-delay:2s"></div>
+<div class="float-dot" style="width:35px;height:35px;background:var(--celeste);bottom:15%;right:15%;animation-delay:3s"></div>
+<div class="float-dot" style="width:45px;height:45px;background:var(--menta-accent);top:40%;left:8%;animation-delay:1.5s"></div>
+<div class="float-dot" style="width:30px;height:30px;background:var(--lila-border);top:60%;right:10%;animation-delay:2.5s"></div>
+<div style="z-index:2;position:relative">
+<div style="font-size:5rem;margin-bottom:10px">🎵</div>
+<h1>CUADERNO — CUERDAS TENSAS</h1>
+<p class="subtitle">Física Ondulatoria · Modos de Vibración</p>
+<div style="width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--lila),var(--melocoton),transparent);margin:16px auto"></div>
+<p class="authors">© María Fernanda Mora | Salomé Muñoz</p>
+</div>
+</div>
+
+<!-- PAGE 1: INDEX -->
+<div class="page" data-page="1">
+<h2 class="chapter-title">📑 Índice de Contenidos</h2>
+<ul class="index-list">
+<li onclick="goToPage(2)"><div class="idx-icon" style="background:#E8F4FF">🎸</div><span class="toc-num">1</span>Velocidad de Onda en una Cuerda Tensa</li>
+<li onclick="goToPage(3)"><div class="idx-icon" style="background:#F3E8FF">📐</div><span class="toc-num">2</span>Deducción de la Velocidad de Propagación</li>
+<li onclick="goToPage(4)"><div class="idx-icon" style="background:#E8FFF5">🌊</div><span class="toc-num">3</span>Ondas Estacionarias en una Cuerda</li>
+<li onclick="goToPage(5)"><div class="idx-icon" style="background:#FFF0E8">🎻</div><span class="toc-num">4</span>Ejemplo: Afinación de una Cuerda de Violín</li>
+<li onclick="goToPage(6)"><div class="idx-icon" style="background:#FFF0F5">🔬</div><span class="toc-num">5</span>Simulaciones Interactivas</li>
+<li onclick="goToPage(7)"><div class="idx-icon" style="background:#E8F4FF">🎵</div><span class="toc-num">6</span>Superposición de Modos Normales</li>
+<li onclick="goToPage(8)"><div class="idx-icon" style="background:#F3E8FF">⚡</div><span class="toc-num">7</span>Velocidad vs Tensión</li>
+<li onclick="goToPage(9)"><div class="idx-icon" style="background:#E8FFF5">🎼</div><span class="toc-num">8</span>Armónicos Interactivos</li>
+<li onclick="goToPage(10)"><div class="idx-icon" style="background:#FFF0E8">📊</div><span class="toc-num">9</span>Gráficas Interactivas HD</li>
+<li onclick="goToPage(11)"><div class="idx-icon" style="background:#FFF0F5">🔊</div><span class="toc-num">10</span>Resonancia y Espectro de Fourier</li>
+<li onclick="goToPage(12)"><div class="idx-icon" style="background:#E8F4FF">🗺️</div><span class="toc-num">11</span>Mapa de Calor y Conclusiones</li>
+</ul>
+</div>
+
+
+<!-- PAGE 2: VELOCIDAD DE ONDA -->
+<div class="page" data-page="2">
+<h2 class="chapter-title">🎸 Capítulo 1: Velocidad de Onda en una Cuerda Tensa</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>Consideremos un pulso que viaja con velocidad \(v\) a lo largo de una cuerda sometida a una tensión \(T\) y que tiene una densidad lineal de masa \(\mu\) (masa por unidad de longitud).</p>
+<p>Para analizar la velocidad, nos situamos en un sistema de referencia que se mueve con el pulso. En este sistema, la cuerda se mueve hacia la izquierda con velocidad \(v\), y un pequeño segmento de arco \(\Delta s\) en la cresta del pulso describe un arco circular de radio \(r\).</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Desarrollo Teórico</h3>
+<div class="two-col">
+<div>
+<h4 style="color:var(--lila-dark);margin-bottom:10px">Análisis de fuerzas</h4>
+<p>En el marco de referencia del pulso, el segmento de cuerda se mueve en un arco circular. Las fuerzas que actúan sobre este segmento son:</p>
+<ul style="margin:12px 0 12px 24px">
+<li>La tensión \(T\) en ambos extremos del segmento, dirigida tangencialmente a la cuerda</li>
+<li>Las componentes horizontales \(F_x\) de la tensión se cancelan mutuamente</li>
+<li>Las componentes verticales \(F_y\) apuntan hacia el centro del arco circular</li>
+</ul>
+<p>Estas componentes verticales proporcionan la <strong>fuerza centrípeta</strong> necesaria para mantener el movimiento circular del segmento.</p>
+</div>
+<div>
+<canvas id="canvas-forces" width="400" height="300" style="background:var(--bg);border-radius:12px;width:100%;border:1px solid var(--border-lila)"></canvas>
+<p style="text-align:center;font-size:0.85rem;color:var(--lila);margin-top:6px"><em>Figura: Análisis de fuerzas sobre un segmento de pulso en una cuerda tensa.</em></p>
+</div>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Fórmulas Fundamentales</h3>
+<p><strong>Masa del segmento:</strong></p>
+<div class="formula-box">$$\Delta m = \mu \cdot \Delta s = \mu \cdot 2r\theta \qquad (1)$$</div>
+<p><strong>Componente vertical de la tensión</strong> (para ángulos pequeños, \(\sin\theta \approx \theta\)):</p>
+<div class="formula-box">$$F_y = 2T\sin\theta \approx 2T\theta \qquad (2)$$</div>
+</div>
+</div>
+
+<!-- PAGE 3: DEDUCCIÓN -->
+<div class="page" data-page="3">
+<h2 class="chapter-title">📐 Capítulo 2: Deducción de la Velocidad de Propagación</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Aplicación de la Segunda Ley de Newton</h3>
+<p>Aplicando la segunda ley de Newton para el movimiento circular (fuerza centrípeta):</p>
+<div class="formula-box">$$F_y = \frac{\Delta m \cdot v^2}{r} \qquad (3)$$</div>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Sustitución y simplificación</h3>
+<p>Sustituyendo las ecuaciones (1) y (2) en (3):</p>
+<div class="formula-box">$$2T\theta = \frac{\mu \cdot 2r\theta \cdot v^2}{r}$$</div>
+<p>Simplificando \(2\theta\) de ambos lados:</p>
+<div class="formula-box" style="font-size:1.3rem">$$T = \mu v^2$$</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Resultado Final</h3>
+<p>Despejando la velocidad de propagación:</p>
+<div class="result-box">
+<p style="font-size:1.4rem">$$\boxed{v = \sqrt{\frac{T}{\mu}}} \qquad (4)$$</p>
+</div>
+<div style="background:white;border-radius:12px;padding:16px;margin-top:16px">
+<p>✨ <strong>Resultado importante:</strong> La velocidad de propagación de las ondas a lo largo de una cuerda sometida a la tensión \(T\) y que tiene una densidad lineal de masa \(\mu\) es:</p>
+<div class="formula-box" style="font-size:1.3rem">$$v = \sqrt{T/\mu}$$</div>
+<p>Observa que la velocidad <strong>aumenta</strong> con la tensión y <strong>disminuye</strong> con la densidad lineal de masa.</p>
+</div>
+</div>
+
+<div class="highlight-box">
+"A mayor tensión en la cuerda, más rápido viaja la onda. ¡Como al tensar las cuerdas de una guitarra!"
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 1</h3>
+<p><strong>Enunciado:</strong> Una cuerda de guitarra tiene una tensión de \(T = 150\;N\) y una densidad lineal de \(\mu = 0.005\;kg/m\). Calcula la velocidad de propagación de la onda.</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución paso a paso:</strong></p>
+<p>Datos: \(T = 150\;N\), \(\mu = 0.005\;kg/m\)</p>
+<p>Aplicamos la fórmula:</p>
+<div class="formula-box">$$v = \sqrt{\frac{T}{\mu}} = \sqrt{\frac{150}{0.005}} = \sqrt{30\,000} \approx 173.2\;m/s$$</div>
+<p>✅ La onda viaja a aproximadamente <strong>173.2 m/s</strong> por la cuerda.</p>
+</div>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 2</h3>
+<p><strong>Enunciado:</strong> Si se duplica la tensión en la cuerda del ejemplo anterior, ¿cuánto cambia la velocidad?</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong></p>
+<p>Nueva tensión: \(T' = 2T = 300\;N\)</p>
+<div class="formula-box">$$v' = \sqrt{\frac{T'}{\mu}} = \sqrt{\frac{300}{0.005}} = \sqrt{60\,000} \approx 244.9\;m/s$$</div>
+<p>Relación: \(\frac{v'}{v} = \sqrt{\frac{T'}{T}} = \sqrt{2} \approx 1.414\)</p>
+<p>✅ La velocidad aumenta por un factor de \(\sqrt{2} \approx 1.414\), es decir, un incremento del <strong>41.4%</strong>.</p>
+<div class="note-correction">📝 Nota: Al duplicar la tensión, la velocidad NO se duplica, sino que aumenta por \(\sqrt{2}\), debido a la relación de raíz cuadrada.</div>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones del Capítulo</h3>
+<ul style="margin-left:20px">
+<li>La velocidad de propagación depende únicamente de las propiedades del medio (tensión y densidad lineal).</li>
+<li>La relación \(v = \sqrt{T/\mu}\) muestra que la velocidad es proporcional a la raíz cuadrada de la tensión.</li>
+<li>Esta ecuación es fundamental para comprender los modos de vibración y las frecuencias armónicas.</li>
+</ul>
+</div>
+</div>
+
+<!-- PAGE 4: ONDAS ESTACIONARIAS -->
+<div class="page" data-page="4">
+<h2 class="chapter-title">🌊 Capítulo 3: Ondas Estacionarias en una Cuerda</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>Consideremos la situación en que una cuerda tiene un extremo fijo, donde el extremo \(O\) es el punto fijo. Una onda transversal incidente moviéndose hacia la izquierda y de ecuación:</p>
+<div class="formula-box">$$y_1 = A_1 \sin(\omega t + kx)$$</div>
+<p>se refleja en \(O\), originando una nueva onda que se propaga hacia la derecha y que tiene por ecuación:</p>
+<div class="formula-box">$$y_2 = A_2 \sin(\omega t - kx)$$</div>
+<div class="note-correction">📝 Nota aclaratoria: La onda reflejada en un extremo fijo sufre un cambio de fase de \(\pi\) radianes (inversión). Si \(A_1 = A_2 = A\), la onda reflejada es \(y_2 = -A\sin(\omega t - kx)\), equivalente a \(A\sin(\omega t - kx + \pi)\). En la imagen original aparece sin el signo negativo; aquí mostramos ambas convenciones.</div>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Ecuación de la onda resultante</h3>
+<p>El desplazamiento en cualquier punto de la cuerda es el resultado de la interferencia o superposición de estas dos ondas:</p>
+<div class="formula-box">$$y(x,t) = A_1[\sin(\omega t + kx) - \sin(\omega t - kx)] \qquad (6)$$</div>
+<p>Utilizando la relación trigonométrica:</p>
+<div class="formula-box">$$\sin A - \sin B = 2\cos\left(\frac{A+B}{2}\right)\sin\left(\frac{A-B}{2}\right)$$</div>
+<p>Obtenemos la ecuación de la onda estacionaria:</p>
+<div class="result-box">
+<p style="font-size:1.2rem">$$\boxed{y(x,t) = 2A\cos(\omega t)\sin(kx)}$$</p>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Características de las Ondas Estacionarias</h3>
+<div class="two-col">
+<div>
+<h4 style="color:var(--lila-dark)">Nodos</h4>
+<p>Puntos donde el desplazamiento es siempre cero:</p>
+<div class="formula-box">$$\sin(kx) = 0 \implies x = \frac{n\lambda}{2}, \quad n = 0, 1, 2, ...$$</div>
+</div>
+<div>
+<h4 style="color:var(--melocoton-dark)">Antinodos</h4>
+<p>Puntos de máximo desplazamiento:</p>
+<div class="formula-box">$$\sin(kx) = \pm 1 \implies x = \frac{(2n+1)\lambda}{4}$$</div>
+</div>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Frecuencias de Resonancia</h3>
+<p>Para una cuerda de longitud \(L\) fija en ambos extremos, los modos permitidos requieren que \(L\) sea un múltiplo entero de \(\lambda/2\):</p>
+<div class="formula-box">$$L = n\frac{\lambda_n}{2} \implies \lambda_n = \frac{2L}{n}, \quad n = 1, 2, 3, ...$$</div>
+<p>Las frecuencias de resonancia (armónicos) son:</p>
+<div class="result-box">
+<p style="font-size:1.2rem">$$\boxed{f_n = \frac{n}{2L}\sqrt{\frac{T}{\mu}} = n \cdot f_1}$$</p>
+</div>
+<p>Donde \(f_1 = \frac{1}{2L}\sqrt{T/\mu}\) es la <strong>frecuencia fundamental</strong> (primer armónico).</p>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 1</h3>
+<p><strong>Enunciado:</strong> Una cuerda de 1.2 m de longitud, tensión 80 N y densidad lineal 0.004 kg/m está fija en ambos extremos. Calcula las tres primeras frecuencias de resonancia.</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong></p>
+<p>Velocidad: \(v = \sqrt{T/\mu} = \sqrt{80/0.004} = \sqrt{20\,000} \approx 141.4\;m/s\)</p>
+<p>Frecuencia fundamental: \(f_1 = \frac{v}{2L} = \frac{141.4}{2(1.2)} = \frac{141.4}{2.4} \approx 58.9\;Hz\)</p>
+<div class="formula-box">$$f_1 \approx 58.9\;Hz, \quad f_2 = 2f_1 \approx 117.8\;Hz, \quad f_3 = 3f_1 \approx 176.8\;Hz$$</div>
+</div>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 2</h3>
+<p><strong>Enunciado:</strong> ¿Cuál es la longitud de onda de cada uno de los tres primeros modos?</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong> Usando \(\lambda_n = 2L/n\):</p>
+<div class="formula-box">$$\lambda_1 = \frac{2(1.2)}{1} = 2.4\;m, \quad \lambda_2 = 1.2\;m, \quad \lambda_3 = 0.8\;m$$</div>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>Las ondas estacionarias resultan de la superposición de dos ondas viajeras de igual amplitud y frecuencia en direcciones opuestas.</li>
+<li>Los nodos son puntos de reposo permanente; los antinodos alcanzan la máxima amplitud.</li>
+<li>Solo frecuencias discretas (\(f_n = nf_1\)) producen ondas estacionarias en una cuerda fija en ambos extremos.</li>
+</ul>
+</div>
+</div>
+
+
+<!-- PAGE 5: EJEMPLO VIOLIN -->
+<div class="page" data-page="5">
+<h2 class="chapter-title">🎻 Capítulo 4: Ejemplo — Afinación de una Cuerda de Violín</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Enunciado</h3>
+<p>Una cuerda de violín tiene una longitud de \(0{,}35\;m\) y se afina para un concierto en Sol, con \(f_{\text{sol}} = 392\;Hz\). ¿Dónde debe colocar su dedo el violinista para tocar en un concierto la nota La, con \(f_{\text{la}} = 440\;Hz\)?</p>
+<p>Si esta posición permanece correcta a un medio del ancho de un dedo (es decir, dentro de \(0{,}6\;cm\)), ¿cuál es el máximo cambio porcentual permisible en la tensión de la cuerda?</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Solución — Parte a)</h3>
+<p>De acuerdo a la figura, la frecuencia fundamental para cada nota es:</p>
+<div class="formula-box">$$f_{\text{sol}} = \frac{1}{2L}\sqrt{\frac{T}{\mu}} \qquad f_{\text{la}} = \frac{1}{2l}\sqrt{\frac{T}{\mu}}$$</div>
+<p>Dividiendo las dos frecuencias (la tensión \(T\) y la densidad \(\mu\) son las mismas):</p>
+<div class="formula-box">$$\frac{f_{\text{sol}}}{f_{\text{la}}} = \frac{l}{L}$$</div>
+<p>Despejando la longitud \(l\):</p>
+<div class="formula-box">$$l = \left(\frac{f_{\text{sol}}}{f_{\text{la}}}\right)L = \left(\frac{392\;Hz}{440\;Hz}\right)(0{,}35\;m) = 0{,}3118\;m \approx 31{,}2\;cm$$</div>
+<p>✅ Luego, el dedo debe ser colocado a una distancia de <strong>31,2 cm</strong> desde el puente.</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Solución — Parte b)</h3>
+<p>La posición puede variar en \(\pm 0{,}3\;cm = \pm 0{,}003\;m\).</p>
+<p>Rango de longitudes: \(l = 0{,}3118 \pm 0{,}003\;m\)</p>
+<p>Como \(f = \frac{1}{2l}\sqrt{T/\mu}\) y necesitamos que la frecuencia se mantenga en 440 Hz, podemos usar \(f \propto \sqrt{T}/l\):</p>
+<div class="formula-box">$$\frac{\Delta T}{T} = 2\frac{\Delta l}{l} = 2 \times \frac{0{,}003}{0{,}3118} \approx 0{,}0192 = 1{,}92\%$$</div>
+<p>✅ El máximo cambio porcentual permisible en la tensión es aproximadamente <strong>1,92%</strong>.</p>
+<div class="note-correction">📝 Nota: Se usa diferenciación logarítmica de \(f = \frac{1}{2l}\sqrt{T/\mu}\). Como la frecuencia debe mantenerse constante al cambiar \(l\), se requiere ajustar \(T\). La relación \(\Delta T/T \approx 2\Delta l / l\) proviene de \(T \propto l^2\) a frecuencia constante.</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>Las notas musicales corresponden a frecuencias específicas; la longitud efectiva de la cuerda determina la frecuencia.</li>
+<li>La precisión en la posición del dedo es crítica: un error de milímetros afecta la afinación.</li>
+<li>La relación entre tensión y longitud muestra la sensibilidad del sistema.</li>
+</ul>
+</div>
+</div>
+
+<!-- PAGE 6: SIMULACIONES INTERACTIVAS -->
+<div class="page" data-page="6">
+<h2 class="chapter-title">🔬 Capítulo 5: Simulaciones Interactivas</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>A continuación puedes interactuar con simuladores de <strong>ondas estacionarias en una cuerda</strong>. Modifica los parámetros para observar cómo cambian las propiedades de la onda.</p>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎸 Simulador 1: Cuerda Vibrante en Tiempo Real</h3>
+<canvas id="sim1-canvas" width="800" height="300" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div id="sim1-info" style="text-align:center;margin:10px 0;font-weight:600;color:var(--lila-dark);font-size:1.05rem"></div>
+<div class="slider-group"><label>Tensión T (N):</label><input type="range" id="sim1-T" min="10" max="500" value="100" oninput="updateSim1()"><span class="val" id="sim1-T-val">100 N</span></div>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="sim1-mu" min="1" max="50" value="10" oninput="updateSim1()"><span class="val" id="sim1-mu-val">0.010 kg/m</span></div>
+<div class="slider-group"><label>Longitud L (m):</label><input type="range" id="sim1-L" min="5" max="30" value="20" oninput="updateSim1()"><span class="val" id="sim1-L-val">2.0 m</span></div>
+<div class="slider-group"><label>Modo n:</label><input type="range" id="sim1-n" min="1" max="5" value="1" oninput="updateSim1()"><span class="val" id="sim1-n-val">1</span></div>
+<div style="text-align:center;margin-top:10px">
+<button class="sim-btn" id="sim1-play" onclick="toggleSim1()">▶ Play</button>
+</div>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎵 Simulador 2: Superposición de Modos Normales</h3>
+<canvas id="sim2-canvas" width="800" height="300" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div class="slider-group"><label>Amplitud Modo 1:</label><input type="range" id="sim2-a1" min="0" max="100" value="100" oninput="updateSim2()"><span class="val" id="sim2-a1-val">1.0</span></div>
+<div class="slider-group"><label>Amplitud Modo 2:</label><input type="range" id="sim2-a2" min="0" max="100" value="50" oninput="updateSim2()"><span class="val" id="sim2-a2-val">0.5</span></div>
+<div class="slider-group"><label>Amplitud Modo 3:</label><input type="range" id="sim2-a3" min="0" max="100" value="30" oninput="updateSim2()"><span class="val" id="sim2-a3-val">0.3</span></div>
+<div style="text-align:center;margin-top:8px">
+<button class="sim-btn" onclick="toggleMode(1)">Modo 1</button>
+<button class="sim-btn" onclick="toggleMode(2)">Modo 2</button>
+<button class="sim-btn" onclick="toggleMode(3)">Modo 3</button>
+<button class="sim-btn secondary" id="sim2-play" onclick="toggleSim2()">▶ Play</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 7: MÁS SIMULACIONES -->
+<div class="page" data-page="7">
+<h2 class="chapter-title">⚡ Capítulo 6: Velocidad vs Tensión y Simulaciones Avanzadas</h2>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">⚡ Simulador 3: Velocidad vs Tensión Visual</h3>
+<canvas id="sim3-canvas" width="800" height="250" style="width:100%;background:linear-gradient(135deg,var(--bg),#F3E8FF);border:1px solid var(--border-lila)"></canvas>
+<div id="sim3-info" style="text-align:center;margin:10px 0;font-weight:600;color:var(--lila-dark);font-size:1.1rem"></div>
+<div class="slider-group"><label>Tensión T (N):</label><input type="range" id="sim3-T" min="5" max="500" value="100" oninput="updateSim3()"><span class="val" id="sim3-T-val">100 N</span></div>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="sim3-mu" min="1" max="50" value="10" oninput="updateSim3()"><span class="val" id="sim3-mu-val">0.010 kg/m</span></div>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎼 Simulador 4: Armónicos Interactivos (n=1 a n=6)</h3>
+<div class="harmonics-grid" id="harmonics-grid">
+</div>
+<div id="harmonic-detail" style="display:none;background:white;border-radius:14px;padding:20px;margin-top:16px;border:2px solid var(--border-lila)">
+<canvas id="harmonic-detail-canvas" width="700" height="200" style="width:100%;border-radius:10px"></canvas>
+<div id="harmonic-detail-info" style="text-align:center;margin-top:10px;font-weight:600;color:var(--lila-dark)"></div>
+<button class="sim-btn secondary" onclick="closeHarmonicDetail()" style="display:block;margin:10px auto 0">Cerrar</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 8: RESONANCIA -->
+<div class="page" data-page="8">
+<h2 class="chapter-title">🔊 Capítulo 7: Resonancia</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">¿Qué es la Resonancia?</h3>
+<p>La <strong>resonancia</strong> ocurre cuando la frecuencia de excitación coincide con una de las frecuencias naturales del sistema. En una cuerda tensa, las frecuencias naturales son los armónicos \(f_n = nf_1\).</p>
+<p>Cuando se alcanza la resonancia, la amplitud de vibración aumenta drásticamente, ya que la energía se transfiere de manera óptima al sistema.</p>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🔊 Simulador 5: Resonancia</h3>
+<canvas id="sim5-canvas" width="800" height="280" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div id="sim5-info" style="text-align:center;margin:10px 0;font-weight:600;font-size:1.1rem"></div>
+<div class="slider-group"><label>Frecuencia excitación (Hz):</label><input type="range" id="sim5-freq" min="1" max="300" value="50" oninput="updateSim5()"><span class="val" id="sim5-freq-val">50 Hz</span></div>
+<div class="slider-group"><label>f₁ natural (Hz):</label><input type="range" id="sim5-f1" min="10" max="100" value="50" oninput="updateSim5()"><span class="val" id="sim5-f1-val">50 Hz</span></div>
+<div id="sim5-resonance" style="text-align:center;padding:8px;border-radius:10px;margin-top:8px;font-weight:700;font-size:1.1rem;transition:all 0.3s"></div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Fórmulas de Resonancia</h3>
+<div class="formula-box">$$f_n = n \cdot f_1 = \frac{n}{2L}\sqrt{\frac{T}{\mu}}$$</div>
+<p>La amplitud en resonancia es teóricamente infinita para un sistema sin amortiguamiento. En la práctica, el amortiguamiento limita la amplitud máxima.</p>
+<div class="formula-box">$$A_{\text{res}} = \frac{F_0}{2m\omega_1 \gamma}$$</div>
+<p>donde \(\gamma\) es el coeficiente de amortiguamiento y \(F_0\) es la amplitud de la fuerza de excitación.</p>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>La resonancia amplifica enormemente la vibración cuando la frecuencia externa coincide con una frecuencia natural.</li>
+<li>En instrumentos musicales, la resonancia es el principio fundamental de producción de sonido.</li>
+<li>El amortiguamiento es esencial para evitar amplitudes destructivas.</li>
+</ul>
+</div>
+</div>
+
+
+<!-- PAGE 9: GRAPHS 1-3 -->
+<div class="page" data-page="9">
+<h2 class="chapter-title">📊 Capítulo 8: Gráficas Interactivas HD — Parte I</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 1: Modos Normales y(x,t)</h3>
+<canvas id="graph1-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Tiempo t:</label><input type="range" id="g1-time" min="0" max="628" value="0" oninput="updateGraph1()"><span class="val" id="g1-time-val">0.00 s</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn" onclick="toggleG1Mode(1)" id="g1m1" style="background:var(--lila)">n=1</button>
+<button class="sim-btn" onclick="toggleG1Mode(2)" id="g1m2" style="background:var(--melocoton)">n=2</button>
+<button class="sim-btn" onclick="toggleG1Mode(3)" id="g1m3" style="background:var(--menta-accent)">n=3</button>
+<button class="sim-btn" onclick="toggleG1Mode(4)" id="g1m4" style="background:var(--celeste)">n=4</button>
+<button class="sim-btn secondary" onclick="resetGraph1()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph1-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 2: Frecuencia vs Modo (fₙ = n·f₁)</h3>
+<canvas id="graph2-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>f₁ fundamental (Hz):</label><input type="range" id="g2-f1" min="10" max="200" value="50" oninput="updateGraph2()"><span class="val" id="g2-f1-val">50 Hz</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph2()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph2-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 3: Velocidad vs Tensión v = √(T/μ)</h3>
+<canvas id="graph3-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="g3-mu" min="1" max="50" value="10" oninput="updateGraph3()"><span class="val" id="g3-mu-val">0.010 kg/m</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph3()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph3-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 10: GRAPHS 4-5 -->
+<div class="page" data-page="10">
+<h2 class="chapter-title">📊 Capítulo 9: Gráficas Interactivas HD — Parte II</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 4: Desplazamiento vs Tiempo con Amortiguamiento</h3>
+<canvas id="graph4-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Posición x₀:</label><input type="range" id="g4-x0" min="0" max="100" value="50" oninput="updateGraph4()"><span class="val" id="g4-x0-val">0.50 L</span></div>
+<div class="slider-group"><label>Amortiguamiento γ:</label><input type="range" id="g4-gamma" min="0" max="100" value="20" oninput="updateGraph4()"><span class="val" id="g4-gamma-val">0.20</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="resetGraph4()">Reset Vista</button>
+<button class="sim-btn secondary" onclick="exportGraph('graph4-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 5: Espectro de Armónicos (Síntesis de Fourier)</h3>
+<canvas id="graph5a-canvas" width="800" height="200" style="width:100%;cursor:crosshair"></canvas>
+<canvas id="graph5b-canvas" width="800" height="250" style="width:100%;cursor:crosshair;margin-top:12px"></canvas>
+<div class="slider-group"><label>A₁:</label><input type="range" id="g5-a1" min="0" max="100" value="100" oninput="updateGraph5()"><span class="val" id="g5-a1-val">1.0</span></div>
+<div class="slider-group"><label>A₂:</label><input type="range" id="g5-a2" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a2-val">0.0</span></div>
+<div class="slider-group"><label>A₃:</label><input type="range" id="g5-a3" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a3-val">0.0</span></div>
+<div class="slider-group"><label>A₄:</label><input type="range" id="g5-a4" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a4-val">0.0</span></div>
+<div class="slider-group"><label>A₅:</label><input type="range" id="g5-a5" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a5-val">0.0</span></div>
+<div class="slider-group"><label>A₆:</label><input type="range" id="g5-a6" min="0" max="100" value="0" oninput="updateGraph5()"><span class="val" id="g5-a6-val">0.0</span></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="exportGraph('graph5b-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 11: GRAPH 6 + HEAT MAP -->
+<div class="page" data-page="11">
+<h2 class="chapter-title">🗺️ Capítulo 10: Mapa de Calor y Espectro</h2>
+
+<div class="graph-container">
+<h3 class="section-title" style="text-align:center">Gráfica 6: Mapa de Calor y(x,t)</h3>
+<canvas id="graph6-canvas" width="800" height="400" style="width:100%;cursor:crosshair"></canvas>
+<div class="slider-group"><label>Modo n:</label><input type="range" id="g6-n" min="1" max="6" value="1" oninput="updateGraph6()"><span class="val" id="g6-n-val">1</span></div>
+<div id="graph6-tooltip" style="text-align:center;margin:8px 0;font-weight:500;color:var(--lila-dark);min-height:24px"></div>
+<div class="graph-toolbar">
+<button class="sim-btn secondary" onclick="exportGraph('graph6-canvas')">📷 Exportar PNG</button>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones Generales</h3>
+<ul style="margin-left:20px">
+<li>Las cuerdas tensas son sistemas fundamentales en la física ondulatoria que ilustran principios universales de ondas.</li>
+<li>La velocidad de propagación \(v = \sqrt{T/\mu}\) conecta las propiedades mecánicas del medio con el comportamiento ondulatorio.</li>
+<li>Las ondas estacionarias y los modos normales explican cómo los instrumentos musicales producen tonos definidos.</li>
+<li>La superposición de armónicos permite reconstruir cualquier forma de onda periódica (Síntesis de Fourier).</li>
+<li>La resonancia es crucial tanto en la música como en la ingeniería, donde puede ser beneficiosa o destructiva.</li>
+<li>El amortiguamiento controla la disipación de energía y limita las amplitudes de resonancia.</li>
+</ul>
+</div>
+</div>
+</div><!-- end book-container -->
+
+<!-- FOOTER -->
+<div id="footer">© María Fernanda Mora | Salomé Muñoz</div>
+
+
+<script>
+// ===== NAVIGATION =====
+let currentPage=0,totalPages=0,isFlipping=false;
+const pages=[],highlights={};
+function initPages(){document.querySelectorAll('.page').forEach((p,i)=>{p.dataset.page=i;pages.push(p);if(i>0){p.classList.remove('active');p.style.display='none'}});totalPages=pages.length;updateUI()}
+function updateUI(){document.getElementById('page-indicator').textContent=`${currentPage+1} / ${totalPages}`;document.getElementById('progress-fill').style.width=((currentPage/(totalPages-1))*100)+'%'}
+function goToPage(n){if(n<0||n>=totalPages||n===currentPage||isFlipping)return;isFlipping=true;const old=pages[currentPage],nw=pages[n];old.style.display='block';old.classList.add('flip-out');nw.style.display='block';nw.style.opacity='0';setTimeout(()=>{nw.style.opacity='1';nw.classList.add('active');old.classList.remove('active','flip-out');old.style.display='none';currentPage=n;updateUI();isFlipping=false;initPageContent(n)},500)}
+function nextPage(){goToPage(currentPage+1)}
+function prevPage(){goToPage(currentPage-1)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextPage();if(e.key==='ArrowLeft')prevPage()});
+function toggleFullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+
+// ===== HIGHLIGHTING =====
+let hlActive=false,hlColorIdx=0;
+const hlColors=['user-hl-yellow','user-hl-lila','user-hl-menta'];
+function toggleHighlight(){hlActive=!hlActive;document.getElementById('hl-toggle').classList.toggle('active-tool',hlActive);document.body.style.cursor=hlActive?'text':''}
+function setHlColor(i,btn){hlColorIdx=i;document.querySelectorAll('.hl-color-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel')}
+function clearHighlights(){const pg=pages[currentPage];pg.querySelectorAll('.user-hl-yellow,.user-hl-lila,.user-hl-menta').forEach(el=>{const p=el.parentNode;p.replaceChild(document.createTextNode(el.textContent),el);p.normalize()})}
+document.addEventListener('mouseup',()=>{if(!hlActive)return;const sel=window.getSelection();if(!sel.rangeCount||sel.isCollapsed)return;const range=sel.getRangeAt(0);const pg=pages[currentPage];if(!pg.contains(range.commonAncestorContainer))return;try{const span=document.createElement('span');span.className=hlColors[hlColorIdx];range.surroundContents(span)}catch(e){}sel.removeAllRanges()});
+
+// ===== COVER ANIMATION =====
+function initCover(){const c=document.getElementById('cover-canvas');if(!c)return;const ctx=c.getContext('2d');let W,H,t=0;function resize(){W=c.width=c.offsetWidth*2;H=c.height=c.offsetHeight*2;ctx.scale(1,1)}
+resize();window.addEventListener('resize',resize);
+function draw(){ctx.clearRect(0,0,W,H);t+=0.03;const cx=W*0.1,cy=H*0.5,len=W*0.8;
+// Draw 3 modes
+for(let mode=1;mode<=3;mode++){ctx.beginPath();const colors=['#B07AE0','#FFAA80','#80E0B0'];const amp=H*0.08/mode;ctx.strokeStyle=colors[mode-1];ctx.lineWidth=3;ctx.globalAlpha=0.5;
+for(let x=0;x<=len;x+=2){const xn=x/len;const y=cy+amp*Math.sin(mode*Math.PI*xn)*Math.cos(2*t+mode*0.5);if(x===0)ctx.moveTo(cx+x,y);else ctx.lineTo(cx+x,y)}
+ctx.stroke();ctx.globalAlpha=1;
+// Nodes
+for(let i=0;i<=mode;i++){const nx=cx+i*(len/mode);ctx.beginPath();ctx.arc(nx,cy,5,0,Math.PI*2);ctx.fillStyle='#FFAA80';ctx.fill()}
+// Antinodes
+for(let i=0;i<mode;i++){const ax=cx+(i+0.5)*(len/mode);const ay=cy+amp*Math.sin(mode*Math.PI*(i+0.5)/mode)*Math.cos(2*t+mode*0.5);ctx.beginPath();ctx.arc(ax,ay,4,0,Math.PI*2);ctx.fillStyle='#80C8FF';ctx.fill()}}
+// Musical notes floating
+ctx.font='24px serif';ctx.fillStyle='rgba(176,122,224,0.2)';
+const notes=['♪','♫','♬','♩'];for(let i=0;i<8;i++){const nx=W*0.1+i*W*0.12;const ny=H*0.15+Math.sin(t*0.7+i*1.3)*30;ctx.fillText(notes[i%4],nx,ny)}
+requestAnimationFrame(draw)}draw()}
+
+// ===== SIMULATION 1: VIBRATING STRING =====
+let sim1Running=false,sim1Time=0,sim1Anim;
+function updateSim1(){const T=+document.getElementById('sim1-T').value;const mu=+document.getElementById('sim1-mu').value/1000;const L=+document.getElementById('sim1-L').value/10;const n=+document.getElementById('sim1-n').value;
+document.getElementById('sim1-T-val').textContent=T+' N';document.getElementById('sim1-mu-val').textContent=mu.toFixed(3)+' kg/m';document.getElementById('sim1-L-val').textContent=L.toFixed(1)+' m';document.getElementById('sim1-n-val').textContent=n;
+const v=Math.sqrt(T/mu);const f=n*v/(2*L);document.getElementById('sim1-info').innerHTML=`v = √(T/μ) = <span style="color:var(--lila)">${v.toFixed(1)} m/s</span> &nbsp;|&nbsp; f<sub>${n}</sub> = ${f.toFixed(1)} Hz`;drawSim1()}
+function drawSim1(){const c=document.getElementById('sim1-canvas');if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const n=+document.getElementById('sim1-n').value;const pad=60,len=W-2*pad,cy=H/2,amp=H*0.35;
+// Grid
+ctx.strokeStyle='rgba(176,122,224,0.1)';ctx.lineWidth=1;for(let i=0;i<=10;i++){const x=pad+i*len/10;ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,H-30);ctx.stroke()}
+// String
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=3;ctx.shadowBlur=10;ctx.shadowColor='rgba(176,122,224,0.5)';
+for(let px=0;px<=len;px++){const xn=px/len;const y=cy-amp*0.7*Math.sin(n*Math.PI*xn)*Math.cos(sim1Time);const x=pad+px;if(px===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
+// Nodes
+for(let i=0;i<=n;i++){const x=pad+i*(len/n);ctx.beginPath();ctx.arc(x,cy,6,0,Math.PI*2);ctx.fillStyle='#FFAA80';ctx.fill();ctx.strokeStyle='#C06030';ctx.lineWidth=1.5;ctx.stroke()}
+// Antinodes
+for(let i=0;i<n;i++){const x=pad+(i+0.5)*(len/n);const y=cy-amp*0.7*Math.sin(n*Math.PI*(i+0.5)/n)*Math.cos(sim1Time);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#80C8FF';ctx.fill();ctx.strokeStyle='#4090CC';ctx.lineWidth=1.5;ctx.stroke()}
+// Fixed ends
+ctx.fillStyle='#7B3FA0';ctx.fillRect(pad-4,cy-15,8,30);ctx.fillRect(pad+len-4,cy-15,8,30);
+// Labels
+ctx.fillStyle='#7B3FA0';ctx.font='bold 13px Inter';ctx.textAlign='center';ctx.fillText('Nodos ●',W/2-80,H-10);ctx.fillStyle='#80C8FF';ctx.fillText('Antinodos ●',W/2+80,H-10)}
+function toggleSim1(){sim1Running=!sim1Running;document.getElementById('sim1-play').textContent=sim1Running?'⏸ Pausa':'▶ Play';if(sim1Running)animSim1()}
+function animSim1(){if(!sim1Running)return;sim1Time+=0.05;drawSim1();sim1Anim=requestAnimationFrame(animSim1)}
+
+// ===== SIMULATION 2: SUPERPOSITION =====
+let sim2Running=false,sim2Time=0,showModes=[true,true,true];
+function toggleMode(m){showModes[m-1]=!showModes[m-1];updateSim2()}
+function updateSim2(){document.getElementById('sim2-a1-val').textContent=(+document.getElementById('sim2-a1').value/100).toFixed(1);document.getElementById('sim2-a2-val').textContent=(+document.getElementById('sim2-a2').value/100).toFixed(1);document.getElementById('sim2-a3-val').textContent=(+document.getElementById('sim2-a3').value/100).toFixed(1);drawSim2()}
+function drawSim2(){const c=document.getElementById('sim2-canvas');if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const a1=(+document.getElementById('sim2-a1').value/100),a2=(+document.getElementById('sim2-a2').value/100),a3=(+document.getElementById('sim2-a3').value/100);
+const pad=60,len=W-2*pad,cy=H/2,amp=H*0.25;const colors=['#B07AE0','#FFAA80','#80E0B0'];const amps=[a1,a2,a3];
+// Individual modes
+for(let m=0;m<3;m++){if(!showModes[m])continue;ctx.beginPath();ctx.strokeStyle=colors[m];ctx.lineWidth=2;ctx.globalAlpha=0.6;
+for(let px=0;px<=len;px++){const xn=px/len;const y=cy-amp*amps[m]*Math.sin((m+1)*Math.PI*xn)*Math.cos((m+1)*sim2Time);if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.globalAlpha=1}
+// Resultant
+ctx.beginPath();ctx.strokeStyle='#FF80AA';ctx.lineWidth=3;ctx.shadowBlur=8;ctx.shadowColor='rgba(255,128,170,0.4)';
+for(let px=0;px<=len;px++){const xn=px/len;let y=0;for(let m=0;m<3;m++){if(showModes[m])y+=amps[m]*Math.sin((m+1)*Math.PI*xn)*Math.cos((m+1)*sim2Time)}
+y=cy-amp*y;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Legend
+const labels=['Modo 1','Modo 2','Modo 3','Resultante'];const lcolors=[...colors,'#FF80AA'];
+ctx.font='bold 12px Inter';for(let i=0;i<4;i++){const lx=pad+i*110,ly=25;ctx.fillStyle=lcolors[i];ctx.fillRect(lx,ly-8,16,4);ctx.fillStyle='#3A3028';ctx.textAlign='left';ctx.fillText(labels[i],lx+20,ly)}}
+function toggleSim2(){sim2Running=!sim2Running;document.getElementById('sim2-play').textContent=sim2Running?'⏸ Pausa':'▶ Play';if(sim2Running)animSim2()}
+function animSim2(){if(!sim2Running)return;sim2Time+=0.04;drawSim2();requestAnimationFrame(animSim2)}
+
+// ===== SIMULATION 3: VELOCITY VS TENSION =====
+function updateSim3(){const T=+document.getElementById('sim3-T').value;const mu=+document.getElementById('sim3-mu').value/1000;document.getElementById('sim3-T-val').textContent=T+' N';document.getElementById('sim3-mu-val').textContent=mu.toFixed(3)+' kg/m';
+const v=Math.sqrt(T/mu);document.getElementById('sim3-info').innerHTML=`v = √(T/μ) = <span style="color:var(--lila);font-size:1.3rem">${v.toFixed(1)} m/s</span>`;drawSim3()}
+function drawSim3(){const c=document.getElementById('sim3-canvas');if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+const grd=ctx.createLinearGradient(0,0,W,H);grd.addColorStop(0,'#FFF8F0');grd.addColorStop(1,'#F3E8FF');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+const T=+document.getElementById('sim3-T').value;const mu=+document.getElementById('sim3-mu').value/1000;
+// Draw string visual
+const pad=80,cy=H/2,len=W-2*pad;const tension=T/500;// normalized
+const sag=80*(1-tension*0.8);
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=4;ctx.shadowBlur=12;ctx.shadowColor='rgba(176,122,224,0.4)';
+for(let px=0;px<=len;px++){const xn=px/len;const y=cy+sag*Math.sin(Math.PI*xn)*(0.3+0.1*Math.sin(Date.now()/300));if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Fixed ends
+ctx.fillStyle='#7B3FA0';ctx.fillRect(pad-6,cy-20,12,40);ctx.fillRect(pad+len-6,cy-20,12,40);
+// Arrows showing tension
+ctx.strokeStyle='#FFAA80';ctx.lineWidth=2;ctx.fillStyle='#FFAA80';
+const arrowLen=40*tension;
+[pad+20,pad+len-20].forEach((x,i)=>{const dir=i===0?1:-1;ctx.beginPath();ctx.moveTo(x,cy);ctx.lineTo(x+dir*arrowLen,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(x+dir*arrowLen,cy);ctx.lineTo(x+dir*(arrowLen-8),cy-5);ctx.lineTo(x+dir*(arrowLen-8),cy+5);ctx.fill()});
+ctx.fillStyle='#7B3FA0';ctx.font='bold 14px Inter';ctx.textAlign='center';ctx.fillText(`T = ${T} N`,W/2,H-20);ctx.fillText(`μ = ${mu.toFixed(3)} kg/m`,W/2,H-40)}
+
+// ===== SIMULATION 4: HARMONICS GRID =====
+function initHarmonics(){const grid=document.getElementById('harmonics-grid');if(!grid)return;grid.innerHTML='';
+const colors=['#F3E8FF','#FFF0E8','#E8FFF5','#E8F4FF','#FFF0F5','#FFFBE8'];const strokeColors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF','#FFB0CC','#E0D080'];
+for(let n=1;n<=6;n++){const card=document.createElement('div');card.className='harmonic-card';card.style.background=colors[n-1];card.innerHTML=`<canvas id="harm-c-${n}" width="300" height="120" style="background:${colors[n-1]}"></canvas><div style="font-weight:600;color:var(--lila-dark);margin-top:6px">n = ${n}</div>`;card.onclick=()=>expandHarmonic(n);grid.appendChild(card);drawMiniHarmonic(n,strokeColors[n-1])}}
+function drawMiniHarmonic(n,color){const c=document.getElementById(`harm-c-${n}`);if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+const pad=20,len=W-2*pad,cy=H/2,amp=H*0.35;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.shadowBlur=6;ctx.shadowColor=color;
+for(let px=0;px<=len;px++){const xn=px/len;const y=cy-amp*Math.sin(n*Math.PI*xn);if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0}
+function expandHarmonic(n){const det=document.getElementById('harmonic-detail');det.style.display='block';const c=document.getElementById('harmonic-detail-canvas');const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const pad=60,len=W-2*pad,cy=H/2,amp=H*0.38;const colors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF','#FFB0CC','#E0D080'];
+ctx.beginPath();ctx.strokeStyle=colors[n-1];ctx.lineWidth=3;ctx.shadowBlur=10;ctx.shadowColor=colors[n-1];
+for(let px=0;px<=len;px++){const xn=px/len;const y=cy-amp*Math.sin(n*Math.PI*xn);if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+for(let i=0;i<=n;i++){const x=pad+i*(len/n);ctx.beginPath();ctx.arc(x,cy,5,0,Math.PI*2);ctx.fillStyle='#FFAA80';ctx.fill()}
+const f1=50;document.getElementById('harmonic-detail-info').innerHTML=`<strong>Armónico n=${n}</strong> &nbsp;|&nbsp; f<sub>${n}</sub> = ${n}·f₁ = ${n*f1} Hz &nbsp;|&nbsp; λ<sub>${n}</sub> = 2L/${n} &nbsp;|&nbsp; Relación: f<sub>${n}</sub>/f₁ = ${n}`}
+function closeHarmonicDetail(){document.getElementById('harmonic-detail').style.display='none'}
+
+// ===== SIMULATION 5: RESONANCE =====
+let sim5Time=0,sim5Running=true;
+function updateSim5(){const fExc=+document.getElementById('sim5-freq').value;const f1=+document.getElementById('sim5-f1').value;document.getElementById('sim5-freq-val').textContent=fExc+' Hz';document.getElementById('sim5-f1-val').textContent=f1+' Hz';
+let isRes=false;for(let n=1;n<=6;n++){if(Math.abs(fExc-n*f1)<5){isRes=true;break}}
+const resDiv=document.getElementById('sim5-resonance');if(isRes){resDiv.textContent='🔊 ¡RESONANCIA DETECTADA!';resDiv.style.background='linear-gradient(90deg,#F3E8FF,#FFE0F0,#F3E8FF)';resDiv.style.color='#7B3FA0'}else{resDiv.textContent='Fuera de resonancia';resDiv.style.background='rgba(200,200,200,0.1)';resDiv.style.color='#888'}drawSim5()}
+function drawSim5(){const c=document.getElementById('sim5-canvas');if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const fExc=+document.getElementById('sim5-freq').value;const f1=+document.getElementById('sim5-f1').value;
+let ampFactor=0.3;for(let n=1;n<=6;n++){const diff=Math.abs(fExc-n*f1);if(diff<15)ampFactor=Math.max(ampFactor,1/(1+diff*0.05)*1.5)}
+const pad=60,len=W-2*pad,cy=H/2,amp=H*0.35*Math.min(ampFactor,1.5);
+// Glow effect at resonance
+if(ampFactor>1){ctx.shadowBlur=30*ampFactor;ctx.shadowColor='rgba(176,122,224,0.5)'}
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=3;
+const nMode=Math.round(fExc/f1)||1;for(let px=0;px<=len;px++){const xn=px/len;const y=cy-amp*Math.sin(nMode*Math.PI*xn)*Math.cos(sim5Time*fExc/50);if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+ctx.fillStyle='#7B3FA0';ctx.fillRect(pad-4,cy-15,8,30);ctx.fillRect(pad+len-4,cy-15,8,30);
+document.getElementById('sim5-info').innerHTML=`f<sub>exc</sub> = ${fExc} Hz &nbsp;|&nbsp; f₁ = ${f1} Hz &nbsp;|&nbsp; Amplitud: <span style="color:${ampFactor>1?'#C04060':'var(--lila)'}">${ampFactor.toFixed(2)}×</span>`}
+function animSim5(){sim5Time+=0.05;if(document.querySelector('[data-page="8"].active'))drawSim5();requestAnimationFrame(animSim5)}
+
+// ===== INIT =====
+function initPageContent(n){
+if(n===0)initCover();
+if(n===6)updateSim1();
+if(n===6){updateSim2()}
+if(n===7){updateSim3();initHarmonics()}
+if(n===8){updateSim5()}
+if(n===9){updateGraph1();updateGraph2();updateGraph3()}
+if(n===10){updateGraph4();updateGraph5()}
+if(n===11){updateGraph6()}
+if(n===2)drawForcesDiagram();
+}
+window.addEventListener('load',()=>{initPages();initCover();animSim5()});
+function drawForcesDiagram(){const c=document.getElementById('canvas-forces');if(!c)return;const ctx=c.getContext('2d');const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const cx=W/2,cy=H*0.65,r=120;
+// Arc
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=3;ctx.arc(cx,cy+r*0.3,r,Math.PI+0.4,2*Math.PI-0.4);ctx.stroke();
+// Dashed circle
+ctx.setLineDash([5,5]);ctx.beginPath();ctx.strokeStyle='rgba(176,122,224,0.3)';ctx.arc(cx,cy+r*0.3,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+// Center point
+ctx.beginPath();ctx.arc(cx,cy+r*0.3,3,0,Math.PI*2);ctx.fillStyle='#7B3FA0';ctx.fill();
+// Labels
+ctx.fillStyle='#7B3FA0';ctx.font='bold 14px Inter';ctx.textAlign='center';ctx.fillText('r',cx+15,cy+r*0.3+15);ctx.fillText('Δs',cx,cy-r*0.65);ctx.fillStyle='#C06030';ctx.fillText('θ',cx-15,cy+10);ctx.fillText('θ',cx+15,cy+10);
+// Force arrows
+ctx.strokeStyle='#FFAA80';ctx.fillStyle='#FFAA80';ctx.lineWidth=2;
+// F left
+ctx.beginPath();ctx.moveTo(cx-r*0.7,cy-r*0.25);ctx.lineTo(cx-r*0.7-30,cy-r*0.25+20);ctx.stroke();ctx.fillText('F',cx-r*0.7-40,cy-r*0.25+25);
+// F right  
+ctx.beginPath();ctx.moveTo(cx+r*0.7,cy-r*0.25);ctx.lineTo(cx+r*0.7+30,cy-r*0.25+20);ctx.stroke();ctx.fillText('F',cx+r*0.7+40,cy-r*0.25+25);
+// Fy arrow (up)
+ctx.strokeStyle='#80C8FF';ctx.fillStyle='#80C8FF';ctx.beginPath();ctx.moveTo(cx,cy-r*0.55);ctx.lineTo(cx,cy-r*0.55+40);ctx.stroke();ctx.fillText('Fy',cx+15,cy-r*0.55+25);
+// v arrow
+ctx.strokeStyle='#80E0B0';ctx.fillStyle='#80E0B0';ctx.font='bold 16px Inter';ctx.beginPath();ctx.moveTo(cx+60,H-40);ctx.lineTo(cx-20,H-40);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-20,H-40);ctx.lineTo(cx-10,H-45);ctx.lineTo(cx-10,H-35);ctx.fill();ctx.fillText('v',cx+70,H-35);
+ctx.fillStyle='var(--lila)';ctx.font='12px Inter';ctx.fillText('pulso →',cx+r*0.5,cy-r*0.7)}
+</script>
+
+
+<script>
+// ===== GRAPH UTILITIES =====
+function setupHDCanvas(id){const c=document.getElementById(id);if(!c)return null;const dpr=window.devicePixelRatio||2;const rect=c.getBoundingClientRect();c.width=rect.width*dpr;c.height=rect.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return{c,ctx,W:rect.width,H:rect.height}}
+function drawAxes(ctx,W,H,pad,xLabel,yLabel,xMax,yMax){
+ctx.strokeStyle='#888078';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+// Grid
+ctx.strokeStyle='rgba(176,122,224,0.15)';ctx.lineWidth=0.5;
+for(let i=1;i<=8;i++){const x=pad+i*(W-2*pad)/8;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,H-pad);ctx.stroke();const y=pad+i*(H-2*pad)/8;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText(xLabel,W/2,H-8);ctx.save();ctx.translate(12,(H)/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+// Ticks
+ctx.fillStyle='#888078';ctx.font='11px Inter';
+for(let i=0;i<=8;i++){const x=pad+i*(W-2*pad)/8;ctx.textAlign='center';ctx.fillText((xMax*i/8).toFixed(1),x,H-pad+16);const y=H-pad-i*(H-2*pad)/8;ctx.textAlign='right';ctx.fillText((yMax*i/8).toFixed(1),pad-6,y+4)}}
+function exportGraph(id){const c=document.getElementById(id);const link=document.createElement('a');link.download=id+'.png';link.href=c.toDataURL('image/png');link.click()}
+
+// ===== GRAPH 1: NORMAL MODES y(x,t) =====
+let g1Modes=[true,true,true,true];
+function toggleG1Mode(n){g1Modes[n-1]=!g1Modes[n-1];updateGraph1()}
+function resetGraph1(){document.getElementById('g1-time').value=0;g1Modes=[true,true,true,true];updateGraph1()}
+function updateGraph1(){const tVal=+document.getElementById('g1-time').value/100;document.getElementById('g1-time-val').textContent=tVal.toFixed(2)+' s';
+const r=setupHDCanvas('graph1-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Posición x/L','y(x,t)',1.0,1.5);
+const colors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF'];const names=['n=1','n=2','n=3','n=4'];
+const plotW=W-2*pad,plotH=H-2*pad;
+for(let m=0;m<4;m++){if(!g1Modes[m])continue;const n=m+1;ctx.beginPath();ctx.strokeStyle=colors[m];ctx.lineWidth=2.5;ctx.shadowBlur=8;ctx.shadowColor=colors[m];
+for(let px=0;px<=plotW;px++){const xn=px/plotW;const y=Math.sin(n*Math.PI*xn)*Math.cos(n*tVal*Math.PI*2);const sy=H-pad-plotH*(y+1.5)/3;if(px===0)ctx.moveTo(pad+px,sy);else ctx.lineTo(pad+px,sy)}ctx.stroke();ctx.shadowBlur=0;
+// Nodes
+for(let i=0;i<=n;i++){const x=pad+i*(plotW/n);const sy=H-pad-plotH*1.5/3;ctx.beginPath();ctx.arc(x,sy,4,0,Math.PI*2);ctx.fillStyle='#FFAA80';ctx.fill()}
+// Antinodes
+for(let i=0;i<n;i++){const xn=(i+0.5)/n;const x=pad+xn*plotW;const y=Math.sin(n*Math.PI*xn)*Math.cos(n*tVal*Math.PI*2);const sy=H-pad-plotH*(y+1.5)/3;ctx.beginPath();ctx.arc(x,sy,4,0,Math.PI*2);ctx.fillStyle='#80C8FF';ctx.fill()}}
+// Legend
+ctx.font='bold 11px Inter';for(let i=0;i<4;i++){const lx=pad+10+i*90,ly=pad+15;ctx.fillStyle=colors[i];ctx.fillRect(lx,ly-6,14,3);ctx.fillStyle=g1Modes[i]?'#3A3028':'#ccc';ctx.textAlign='left';ctx.fillText(names[i],lx+18,ly)}}
+
+// ===== GRAPH 2: FREQUENCY VS MODE =====
+function resetGraph2(){document.getElementById('g2-f1').value=50;updateGraph2()}
+function updateGraph2(){const f1=+document.getElementById('g2-f1').value;document.getElementById('g2-f1-val').textContent=f1+' Hz';
+const r=setupHDCanvas('graph2-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Modo n','Frecuencia (Hz)',8,f1*8);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Trend line
+ctx.beginPath();ctx.strokeStyle='#FFAA80';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+ctx.moveTo(pad,H-pad);ctx.lineTo(pad+plotW,H-pad-plotH);ctx.stroke();ctx.setLineDash([]);
+// Points
+for(let n=1;n<=8;n++){const x=pad+n*plotW/8;const y=H-pad-n*plotH/8;
+ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#B07AE0';ctx.shadowBlur=10;ctx.shadowColor='rgba(176,122,224,0.4)';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle='#7B3FA0';ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillText(`${(n*f1).toFixed(0)}`,x,y-14)}
+// Second string (comparison)
+for(let n=1;n<=8;n++){const x=pad+n*plotW/8;const f2=f1*0.7;const y=H-pad-n*f2*plotH/(f1*8);
+ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle='#80E0B0';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke()}
+// Legend
+ctx.font='bold 12px Inter';ctx.fillStyle='#B07AE0';ctx.fillRect(W-180,pad+10,14,4);ctx.fillStyle='#3A3028';ctx.textAlign='left';ctx.fillText('Cuerda 1',W-162,pad+16);
+ctx.fillStyle='#80E0B0';ctx.fillRect(W-180,pad+28,14,4);ctx.fillStyle='#3A3028';ctx.fillText('Cuerda 2 (0.7×)',W-162,pad+34)}
+
+// ===== GRAPH 3: VELOCITY VS TENSION =====
+function resetGraph3(){document.getElementById('g3-mu').value=10;updateGraph3()}
+function updateGraph3(){const mu=+document.getElementById('g3-mu').value/1000;document.getElementById('g3-mu-val').textContent=mu.toFixed(3)+' kg/m';
+const r=setupHDCanvas('graph3-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const Tmax=500,vmax=Math.sqrt(Tmax/mu)*1.1;
+drawAxes(ctx,W,H,pad,'Tensión T (N)','Velocidad v (m/s)',Tmax,vmax);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Fill under curve
+ctx.beginPath();ctx.moveTo(pad,H-pad);
+for(let px=0;px<=plotW;px++){const T=px/plotW*Tmax;const v=Math.sqrt(T/mu);const y=H-pad-v/vmax*plotH;ctx.lineTo(pad+px,y)}
+ctx.lineTo(pad+plotW,H-pad);ctx.closePath();
+const grd=ctx.createLinearGradient(0,pad,0,H-pad);grd.addColorStop(0,'rgba(255,170,128,0.3)');grd.addColorStop(1,'rgba(255,170,128,0.02)');ctx.fillStyle=grd;ctx.fill();
+// Curve
+ctx.beginPath();ctx.strokeStyle='#FFAA80';ctx.lineWidth=3;ctx.shadowBlur=12;ctx.shadowColor='rgba(255,170,128,0.5)';
+for(let px=0;px<=plotW;px++){const T=px/plotW*Tmax;const v=Math.sqrt(T/mu);const y=H-pad-v/vmax*plotH;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Moving point
+const Tcur=250;const vcur=Math.sqrt(Tcur/mu);const px=pad+Tcur/Tmax*plotW;const py=H-pad-vcur/vmax*plotH;
+ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle='#B07AE0';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke();
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='left';ctx.fillText(`v(${Tcur}N) = ${vcur.toFixed(1)} m/s`,px+14,py-8)}
+
+// ===== GRAPH 4: DISPLACEMENT WITH DAMPING =====
+function resetGraph4(){document.getElementById('g4-x0').value=50;document.getElementById('g4-gamma').value=20;updateGraph4()}
+function updateGraph4(){const x0=+document.getElementById('g4-x0').value/100;const gamma=+document.getElementById('g4-gamma').value/100;
+document.getElementById('g4-x0-val').textContent=x0.toFixed(2)+' L';document.getElementById('g4-gamma-val').textContent=gamma.toFixed(2);
+const r=setupHDCanvas('graph4-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);drawAxes(ctx,W,H,pad,'Tiempo t (s)','Desplazamiento y',5,1.5);
+const plotW=W-2*pad,plotH=H-2*pad;const sinFactor=Math.sin(Math.PI*x0);
+// Envelope
+ctx.beginPath();ctx.strokeStyle='#FFB0CC';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+for(let px=0;px<=plotW;px++){const t=px/plotW*5;const env=sinFactor*Math.exp(-gamma*t);const y=H-pad-plotH*(env+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();
+// Negative envelope
+ctx.beginPath();for(let px=0;px<=plotW;px++){const t=px/plotW*5;const env=-sinFactor*Math.exp(-gamma*t);const y=H-pad-plotH*(env+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.setLineDash([]);
+// Main curve
+ctx.beginPath();ctx.strokeStyle='#B07AE0';ctx.lineWidth=2.5;ctx.shadowBlur=8;ctx.shadowColor='rgba(176,122,224,0.4)';
+for(let px=0;px<=plotW;px++){const t=px/plotW*5;const y_val=sinFactor*Math.exp(-gamma*t)*Math.cos(2*Math.PI*2*t);const y=H-pad-plotH*(y_val+1.5)/3;if(px===0)ctx.moveTo(pad+px,y);else ctx.lineTo(pad+px,y)}ctx.stroke();ctx.shadowBlur=0;
+// Legend
+ctx.font='bold 11px Inter';ctx.fillStyle='#B07AE0';ctx.fillRect(W-200,pad+10,14,3);ctx.fillStyle='#3A3028';ctx.textAlign='left';ctx.fillText('Oscilación amortiguada',W-182,pad+16);
+ctx.fillStyle='#FFB0CC';ctx.fillRect(W-200,pad+26,14,3);ctx.fillStyle='#3A3028';ctx.fillText('Envolvente',W-182,pad+32)}
+
+// ===== GRAPH 5: FOURIER SPECTRUM =====
+function updateGraph5(){const amps=[];for(let i=1;i<=6;i++){const v=+document.getElementById(`g5-a${i}`).value/100;amps.push(v);document.getElementById(`g5-a${i}-val`).textContent=v.toFixed(1)}
+// Bars
+const r1=setupHDCanvas('graph5b-canvas');if(!r1)return;const{ctx:ctx1,W:W1,H:H1}=r1;const pad=50;
+ctx1.fillStyle='#FFF8F0';ctx1.fillRect(0,0,W1,H1);
+const colors=['#B07AE0','#FFAA80','#80E0B0','#80C8FF','#FFB0CC','#E0D080'];
+const barW=(W1-2*pad)/8,plotH=H1-2*pad;
+drawAxes(ctx1,W1,H1,pad,'Armónico','Amplitud',7,1.2);
+for(let i=0;i<6;i++){const x=pad+(i+1)*barW;const h=amps[i]/1.2*plotH;ctx1.fillStyle=colors[i];ctx1.shadowBlur=amps[i]>0.5?12:0;ctx1.shadowColor=colors[i];ctx1.fillRect(x-barW*0.3,H1-pad-h,barW*0.6,h);ctx1.shadowBlur=0;
+ctx1.fillStyle='#7B3FA0';ctx1.font='bold 11px Inter';ctx1.textAlign='center';ctx1.fillText(`f${i+1}`,x,H1-pad+16)}
+// Resultant wave
+const r2=setupHDCanvas('graph5a-canvas');if(!r2)return;const{ctx:ctx2,W:W2,H:H2}=r2;
+ctx2.fillStyle='#FAF0FF';ctx2.fillRect(0,0,W2,H2);
+const pW=W2-2*pad,cy=H2/2;
+ctx2.beginPath();ctx2.strokeStyle='#7B3FA0';ctx2.lineWidth=2.5;ctx2.shadowBlur=8;ctx2.shadowColor='rgba(123,63,160,0.3)';
+for(let px=0;px<=pW;px++){const x=px/pW;let y=0;for(let i=0;i<6;i++)y+=amps[i]*Math.sin((i+1)*2*Math.PI*x);
+const maxA=amps.reduce((a,b)=>a+b,0)||1;const sy=cy-y/maxA*(H2*0.4);if(px===0)ctx2.moveTo(pad+px,sy);else ctx2.lineTo(pad+px,sy)}ctx2.stroke();ctx2.shadowBlur=0;
+ctx2.fillStyle='#7B3FA0';ctx2.font='bold 12px Inter';ctx2.textAlign='left';ctx2.fillText('Onda resultante (suma de armónicos)',pad,16)}
+
+// ===== GRAPH 6: HEAT MAP =====
+function updateGraph6(){const n=+document.getElementById('g6-n').value;document.getElementById('g6-n-val').textContent=n;
+const r=setupHDCanvas('graph6-canvas');if(!r)return;const{ctx,W,H}=r;const pad=55;
+ctx.fillStyle='#FFF8F0';ctx.fillRect(0,0,W,H);
+const plotW=W-2*pad,plotH=H-2*pad;
+// Draw heat map
+const imgData=ctx.createImageData(plotW,plotH);
+for(let py=0;py<plotH;py++){for(let px=0;px<plotW;px++){const x=px/plotW;const t=py/plotH;const y=Math.sin(n*Math.PI*x)*Math.cos(n*2*Math.PI*t);
+let r_,g,b;if(y>0){r_=255;g=Math.round(240-y*200);b=Math.round(200-y*120)}else if(y<0){r_=Math.round(200+y*100);g=Math.round(230+y*30);b=255}else{r_=255;g=248;b=240}
+const idx=(py*plotW+px)*4;imgData.data[idx]=r_;imgData.data[idx+1]=g;imgData.data[idx+2]=b;imgData.data[idx+3]=255}}
+ctx.putImageData(imgData,pad,pad);
+// Border
+ctx.strokeStyle='#888078';ctx.lineWidth=1.5;ctx.strokeRect(pad,pad,plotW,plotH);
+// Labels
+ctx.fillStyle='#7B3FA0';ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText('Posición x/L',W/2,H-8);ctx.save();ctx.translate(12,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Tiempo t/T',0,0);ctx.restore();
+// Color bar
+const barX=W-pad+10,barW_=20;for(let py=0;py<plotH;py++){const v=(plotH/2-py)/(plotH/2);ctx.fillStyle=v>0?`rgb(255,${Math.round(240-v*200)},${Math.round(200-v*120)})`:`rgb(${Math.round(200+v*100)},${Math.round(230+v*30)},255)`;ctx.fillRect(barX,pad+py,barW_,1)}
+ctx.strokeStyle='#888';ctx.strokeRect(barX,pad,barW_,plotH);ctx.fillStyle='#7B3FA0';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('+1',barX+barW_+4,pad+10);ctx.fillText('0',barX+barW_+4,pad+plotH/2+4);ctx.fillText('-1',barX+barW_+4,pad+plotH-2);
+// Click handler for tooltip
+const canvas=document.getElementById('graph6-canvas');canvas.onclick=function(e){const rect=canvas.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width;const my=(e.clientY-rect.top)/rect.height;const px_=(mx*W-pad)/plotW;const py_=(my*H-pad)/plotH;if(px_<0||px_>1||py_<0||py_>1)return;const yv=Math.sin(n*Math.PI*px_)*Math.cos(n*2*Math.PI*py_);document.getElementById('graph6-tooltip').innerHTML=`x/L = ${px_.toFixed(3)}, t/T = ${py_.toFixed(3)} → <strong>y(x,t) = ${yv.toFixed(4)}</strong>`}}
+</script>
+</body>
+</html>

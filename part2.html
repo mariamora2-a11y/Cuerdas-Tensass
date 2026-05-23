@@ -1,0 +1,191 @@
+
+<!-- PAGE 2: VELOCIDAD DE ONDA -->
+<div class="page" data-page="2">
+<h2 class="chapter-title">🎸 Capítulo 1: Velocidad de Onda en una Cuerda Tensa</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>Consideremos un pulso que viaja con velocidad \(v\) a lo largo de una cuerda sometida a una tensión \(T\) y que tiene una densidad lineal de masa \(\mu\) (masa por unidad de longitud).</p>
+<p>Para analizar la velocidad, nos situamos en un sistema de referencia que se mueve con el pulso. En este sistema, la cuerda se mueve hacia la izquierda con velocidad \(v\), y un pequeño segmento de arco \(\Delta s\) en la cresta del pulso describe un arco circular de radio \(r\).</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Desarrollo Teórico</h3>
+<div class="two-col">
+<div>
+<h4 style="color:var(--lila-dark);margin-bottom:10px">Análisis de fuerzas</h4>
+<p>En el marco de referencia del pulso, el segmento de cuerda se mueve en un arco circular. Las fuerzas que actúan sobre este segmento son:</p>
+<ul style="margin:12px 0 12px 24px">
+<li>La tensión \(T\) en ambos extremos del segmento, dirigida tangencialmente a la cuerda</li>
+<li>Las componentes horizontales \(F_x\) de la tensión se cancelan mutuamente</li>
+<li>Las componentes verticales \(F_y\) apuntan hacia el centro del arco circular</li>
+</ul>
+<p>Estas componentes verticales proporcionan la <strong>fuerza centrípeta</strong> necesaria para mantener el movimiento circular del segmento.</p>
+</div>
+<div>
+<canvas id="canvas-forces" width="400" height="300" style="background:var(--bg);border-radius:12px;width:100%;border:1px solid var(--border-lila)"></canvas>
+<p style="text-align:center;font-size:0.85rem;color:var(--lila);margin-top:6px"><em>Figura: Análisis de fuerzas sobre un segmento de pulso en una cuerda tensa.</em></p>
+</div>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Fórmulas Fundamentales</h3>
+<p><strong>Masa del segmento:</strong></p>
+<div class="formula-box">$$\Delta m = \mu \cdot \Delta s = \mu \cdot 2r\theta \qquad (1)$$</div>
+<p><strong>Componente vertical de la tensión</strong> (para ángulos pequeños, \(\sin\theta \approx \theta\)):</p>
+<div class="formula-box">$$F_y = 2T\sin\theta \approx 2T\theta \qquad (2)$$</div>
+</div>
+</div>
+
+<!-- PAGE 3: DEDUCCIÓN -->
+<div class="page" data-page="3">
+<h2 class="chapter-title">📐 Capítulo 2: Deducción de la Velocidad de Propagación</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Aplicación de la Segunda Ley de Newton</h3>
+<p>Aplicando la segunda ley de Newton para el movimiento circular (fuerza centrípeta):</p>
+<div class="formula-box">$$F_y = \frac{\Delta m \cdot v^2}{r} \qquad (3)$$</div>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Sustitución y simplificación</h3>
+<p>Sustituyendo las ecuaciones (1) y (2) en (3):</p>
+<div class="formula-box">$$2T\theta = \frac{\mu \cdot 2r\theta \cdot v^2}{r}$$</div>
+<p>Simplificando \(2\theta\) de ambos lados:</p>
+<div class="formula-box" style="font-size:1.3rem">$$T = \mu v^2$$</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Resultado Final</h3>
+<p>Despejando la velocidad de propagación:</p>
+<div class="result-box">
+<p style="font-size:1.4rem">$$\boxed{v = \sqrt{\frac{T}{\mu}}} \qquad (4)$$</p>
+</div>
+<div style="background:white;border-radius:12px;padding:16px;margin-top:16px">
+<p>✨ <strong>Resultado importante:</strong> La velocidad de propagación de las ondas a lo largo de una cuerda sometida a la tensión \(T\) y que tiene una densidad lineal de masa \(\mu\) es:</p>
+<div class="formula-box" style="font-size:1.3rem">$$v = \sqrt{T/\mu}$$</div>
+<p>Observa que la velocidad <strong>aumenta</strong> con la tensión y <strong>disminuye</strong> con la densidad lineal de masa.</p>
+</div>
+</div>
+
+<div class="highlight-box">
+"A mayor tensión en la cuerda, más rápido viaja la onda. ¡Como al tensar las cuerdas de una guitarra!"
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 1</h3>
+<p><strong>Enunciado:</strong> Una cuerda de guitarra tiene una tensión de \(T = 150\;N\) y una densidad lineal de \(\mu = 0.005\;kg/m\). Calcula la velocidad de propagación de la onda.</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución paso a paso:</strong></p>
+<p>Datos: \(T = 150\;N\), \(\mu = 0.005\;kg/m\)</p>
+<p>Aplicamos la fórmula:</p>
+<div class="formula-box">$$v = \sqrt{\frac{T}{\mu}} = \sqrt{\frac{150}{0.005}} = \sqrt{30\,000} \approx 173.2\;m/s$$</div>
+<p>✅ La onda viaja a aproximadamente <strong>173.2 m/s</strong> por la cuerda.</p>
+</div>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 2</h3>
+<p><strong>Enunciado:</strong> Si se duplica la tensión en la cuerda del ejemplo anterior, ¿cuánto cambia la velocidad?</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong></p>
+<p>Nueva tensión: \(T' = 2T = 300\;N\)</p>
+<div class="formula-box">$$v' = \sqrt{\frac{T'}{\mu}} = \sqrt{\frac{300}{0.005}} = \sqrt{60\,000} \approx 244.9\;m/s$$</div>
+<p>Relación: \(\frac{v'}{v} = \sqrt{\frac{T'}{T}} = \sqrt{2} \approx 1.414\)</p>
+<p>✅ La velocidad aumenta por un factor de \(\sqrt{2} \approx 1.414\), es decir, un incremento del <strong>41.4%</strong>.</p>
+<div class="note-correction">📝 Nota: Al duplicar la tensión, la velocidad NO se duplica, sino que aumenta por \(\sqrt{2}\), debido a la relación de raíz cuadrada.</div>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones del Capítulo</h3>
+<ul style="margin-left:20px">
+<li>La velocidad de propagación depende únicamente de las propiedades del medio (tensión y densidad lineal).</li>
+<li>La relación \(v = \sqrt{T/\mu}\) muestra que la velocidad es proporcional a la raíz cuadrada de la tensión.</li>
+<li>Esta ecuación es fundamental para comprender los modos de vibración y las frecuencias armónicas.</li>
+</ul>
+</div>
+</div>
+
+<!-- PAGE 4: ONDAS ESTACIONARIAS -->
+<div class="page" data-page="4">
+<h2 class="chapter-title">🌊 Capítulo 3: Ondas Estacionarias en una Cuerda</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>Consideremos la situación en que una cuerda tiene un extremo fijo, donde el extremo \(O\) es el punto fijo. Una onda transversal incidente moviéndose hacia la izquierda y de ecuación:</p>
+<div class="formula-box">$$y_1 = A_1 \sin(\omega t + kx)$$</div>
+<p>se refleja en \(O\), originando una nueva onda que se propaga hacia la derecha y que tiene por ecuación:</p>
+<div class="formula-box">$$y_2 = A_2 \sin(\omega t - kx)$$</div>
+<div class="note-correction">📝 Nota aclaratoria: La onda reflejada en un extremo fijo sufre un cambio de fase de \(\pi\) radianes (inversión). Si \(A_1 = A_2 = A\), la onda reflejada es \(y_2 = -A\sin(\omega t - kx)\), equivalente a \(A\sin(\omega t - kx + \pi)\). En la imagen original aparece sin el signo negativo; aquí mostramos ambas convenciones.</div>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Ecuación de la onda resultante</h3>
+<p>El desplazamiento en cualquier punto de la cuerda es el resultado de la interferencia o superposición de estas dos ondas:</p>
+<div class="formula-box">$$y(x,t) = A_1[\sin(\omega t + kx) - \sin(\omega t - kx)] \qquad (6)$$</div>
+<p>Utilizando la relación trigonométrica:</p>
+<div class="formula-box">$$\sin A - \sin B = 2\cos\left(\frac{A+B}{2}\right)\sin\left(\frac{A-B}{2}\right)$$</div>
+<p>Obtenemos la ecuación de la onda estacionaria:</p>
+<div class="result-box">
+<p style="font-size:1.2rem">$$\boxed{y(x,t) = 2A\cos(\omega t)\sin(kx)}$$</p>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Características de las Ondas Estacionarias</h3>
+<div class="two-col">
+<div>
+<h4 style="color:var(--lila-dark)">Nodos</h4>
+<p>Puntos donde el desplazamiento es siempre cero:</p>
+<div class="formula-box">$$\sin(kx) = 0 \implies x = \frac{n\lambda}{2}, \quad n = 0, 1, 2, ...$$</div>
+</div>
+<div>
+<h4 style="color:var(--melocoton-dark)">Antinodos</h4>
+<p>Puntos de máximo desplazamiento:</p>
+<div class="formula-box">$$\sin(kx) = \pm 1 \implies x = \frac{(2n+1)\lambda}{4}$$</div>
+</div>
+</div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Frecuencias de Resonancia</h3>
+<p>Para una cuerda de longitud \(L\) fija en ambos extremos, los modos permitidos requieren que \(L\) sea un múltiplo entero de \(\lambda/2\):</p>
+<div class="formula-box">$$L = n\frac{\lambda_n}{2} \implies \lambda_n = \frac{2L}{n}, \quad n = 1, 2, 3, ...$$</div>
+<p>Las frecuencias de resonancia (armónicos) son:</p>
+<div class="result-box">
+<p style="font-size:1.2rem">$$\boxed{f_n = \frac{n}{2L}\sqrt{\frac{T}{\mu}} = n \cdot f_1}$$</p>
+</div>
+<p>Donde \(f_1 = \frac{1}{2L}\sqrt{T/\mu}\) es la <strong>frecuencia fundamental</strong> (primer armónico).</p>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 1</h3>
+<p><strong>Enunciado:</strong> Una cuerda de 1.2 m de longitud, tensión 80 N y densidad lineal 0.004 kg/m está fija en ambos extremos. Calcula las tres primeras frecuencias de resonancia.</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong></p>
+<p>Velocidad: \(v = \sqrt{T/\mu} = \sqrt{80/0.004} = \sqrt{20\,000} \approx 141.4\;m/s\)</p>
+<p>Frecuencia fundamental: \(f_1 = \frac{v}{2L} = \frac{141.4}{2(1.2)} = \frac{141.4}{2.4} \approx 58.9\;Hz\)</p>
+<div class="formula-box">$$f_1 \approx 58.9\;Hz, \quad f_2 = 2f_1 \approx 117.8\;Hz, \quad f_3 = 3f_1 \approx 176.8\;Hz$$</div>
+</div>
+</div>
+
+<div class="section-box bg-melocoton">
+<h3 class="section-title">Ejemplo Resuelto 2</h3>
+<p><strong>Enunciado:</strong> ¿Cuál es la longitud de onda de cada uno de los tres primeros modos?</p>
+<div style="background:white;border-radius:10px;padding:16px;margin-top:12px">
+<p><strong>Solución:</strong> Usando \(\lambda_n = 2L/n\):</p>
+<div class="formula-box">$$\lambda_1 = \frac{2(1.2)}{1} = 2.4\;m, \quad \lambda_2 = 1.2\;m, \quad \lambda_3 = 0.8\;m$$</div>
+</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>Las ondas estacionarias resultan de la superposición de dos ondas viajeras de igual amplitud y frecuencia en direcciones opuestas.</li>
+<li>Los nodos son puntos de reposo permanente; los antinodos alcanzan la máxima amplitud.</li>
+<li>Solo frecuencias discretas (\(f_n = nf_1\)) producen ondas estacionarias en una cuerda fija en ambos extremos.</li>
+</ul>
+</div>
+</div>

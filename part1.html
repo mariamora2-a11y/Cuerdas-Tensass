@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno — Cuerdas Tensas</title>
+<meta name="description" content="Cuaderno interactivo de Física Ondulatoria: Cuerdas Tensas, modos de vibración, ondas estacionarias y armónicos.">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#FFF8F0;--lila-soft:#F3E8FF;--celeste-soft:#E8F4FF;--menta:#E8FFF5;
+--lila-border:#C8A0E8;--lila:#B07AE0;--melocoton:#FFAA80;
+--rosa:#FFB0CC;--celeste:#80C8FF;--lila-dark:#7B3FA0;
+--melocoton-dark:#C06030;--text:#3A3028;--border-lila:#D4B0F0;
+--menta-accent:#80E0B0;--rosa-bright:#FF80AA;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:#f0e8f8;color:var(--text);line-height:1.75;overflow:hidden}
+/* BOOK CONTAINER */
+#book-container{position:relative;width:100%;height:calc(100vh - 90px);margin-top:42px;perspective:1200px;overflow:hidden}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg);backface-visibility:hidden;transition:transform 0.6s ease-in-out,box-shadow 0.6s ease-in-out;transform-origin:left center;overflow-y:auto;padding:32px 48px 80px;display:none}
+.page.active{display:block;transform:rotateY(0deg);z-index:2}
+.page.flip-out{display:block;transform:rotateY(-180deg);box-shadow:-10px 0 30px rgba(176,122,224,0.3);z-index:3}
+.page.flip-in{display:block;transform:rotateY(0deg);z-index:2}
+.page.hidden-right{transform:rotateY(0deg);display:none}
+/* TOOLBAR */
+#toolbar{position:fixed;top:0;left:0;right:0;height:42px;background:rgba(255,255,255,0.95);border-bottom:2px solid var(--border-lila);display:flex;align-items:center;padding:0 16px;z-index:1000;gap:8px;backdrop-filter:blur(10px)}
+#toolbar button{border:1.5px solid var(--border-lila);background:white;color:var(--lila-dark);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;transition:all 0.2s}
+#toolbar button:hover{background:var(--lila-soft);transform:translateY(-1px)}
+#toolbar button.active-tool{background:var(--lila);color:white;border-color:var(--lila-dark)}
+.hl-color-btn{width:26px;height:26px;border-radius:50%!important;padding:0!important;border:2px solid #ccc!important;cursor:pointer}
+.hl-color-btn.sel{border-color:var(--lila-dark)!important;box-shadow:0 0 6px var(--lila)}
+#progress-bar{position:fixed;bottom:40px;left:0;right:0;height:4px;background:rgba(200,160,240,0.2);z-index:999}
+#progress-fill{height:100%;background:linear-gradient(90deg,var(--lila),var(--melocoton));transition:width 0.4s;border-radius:0 2px 2px 0}
+/* FOOTER */
+#footer{position:fixed;bottom:0;left:0;right:0;height:40px;background:linear-gradient(90deg,#E8D5FF,#FFD4B0);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--lila);z-index:999;font-weight:500}
+/* NAV BUTTONS */
+.nav-btn{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(176,122,224,0.15);border:1.5px solid var(--border-lila);color:var(--lila-dark);font-size:20px;cursor:pointer;z-index:998;display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+.nav-btn:hover{background:var(--lila);color:white;transform:translateY(-50%) scale(1.1)}
+#prev-btn{left:12px}
+#next-btn{right:12px}
+/* COVER */
+.cover-page{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#FFF8F0 0%,#F0E0FF 50%,#FFF8F0 100%);padding:40px;position:relative;overflow:hidden}
+.cover-page h1{font-family:'Outfit',sans-serif;font-size:3.2rem;color:var(--lila-dark);text-shadow:2px 3px 8px rgba(255,176,204,0.4);margin-bottom:8px;letter-spacing:2px;z-index:2}
+.cover-page .subtitle{font-size:1.3rem;color:var(--melocoton-dark);font-weight:500;z-index:2;margin-bottom:24px}
+.cover-page .authors{font-size:1rem;color:var(--lila);font-weight:500;z-index:2;margin-top:24px}
+#cover-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* DECORATIVE FLOATS */
+.float-dot{position:absolute;border-radius:50%;opacity:0.3;animation:floatDot 6s ease-in-out infinite}
+@keyframes floatDot{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.2)}}
+/* CHAPTER STYLES */
+.chapter-title{font-family:'Outfit',sans-serif;font-size:2rem;color:var(--lila-dark);border-bottom:3px solid var(--lila);padding-bottom:8px;margin-bottom:20px;text-shadow:1px 2px 6px rgba(255,176,204,0.25)}
+.section-title{font-size:1.4rem;color:var(--melocoton-dark);font-weight:600;margin:20px 0 12px}
+.section-box{border-radius:14px;padding:24px;margin:20px 0;position:relative}
+.bg-celeste{background:var(--celeste-soft)}
+.bg-cream{background:var(--bg)}
+.bg-menta{background:var(--menta);border:2px solid var(--lila-border)}
+.bg-melocoton{background:#FFF0E8}
+.bg-lila{background:var(--lila-soft)}
+.bg-rosa{background:#FFF0F5}
+.formula-box{background:var(--menta);border:2px solid var(--lila-border);border-radius:12px;padding:20px;margin:16px 0;text-align:center;font-size:1.15rem}
+.highlight-box{background:#FFF8E0;border-left:4px solid var(--melocoton);border-radius:0 12px 12px 0;padding:16px 20px;margin:16px 0;font-style:italic;color:#6B5A30}
+.result-box{background:linear-gradient(135deg,#FFF0F5,#F3E8FF);border:2px dashed var(--rosa);border-radius:14px;padding:20px;margin:16px 0;text-align:center}
+.note-correction{background:#F3E8FF;border-left:4px solid var(--lila);border-radius:0 8px 8px 0;padding:10px 16px;margin:8px 0;font-size:0.9rem;color:#7B3FA0}
+/* INTERACTIVE ELEMENTS */
+.sim-container{background:var(--lila-soft);border-radius:16px;padding:24px;margin:20px 0}
+.sim-container canvas{border-radius:12px;display:block;margin:0 auto}
+.slider-group{margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slider-group label{min-width:120px;font-weight:500;color:var(--lila-dark);font-size:0.95rem}
+.slider-group input[type=range]{flex:1;min-width:150px;accent-color:var(--lila);height:6px}
+.slider-group .val{min-width:80px;font-weight:600;color:var(--melocoton-dark);font-size:0.95rem}
+.sim-btn{background:var(--lila);color:white;border:none;border-radius:10px;padding:8px 20px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all 0.2s;margin:4px}
+.sim-btn:hover{background:var(--lila-dark);transform:translateY(-1px)}
+.sim-btn.secondary{background:white;color:var(--lila-dark);border:1.5px solid var(--border-lila)}
+/* GRAPH CONTAINER */
+.graph-container{background:white;border:2px solid var(--border-lila);border-radius:16px;padding:20px;margin:20px 0;position:relative}
+.graph-container canvas{border-radius:10px;display:block;margin:0 auto;cursor:crosshair}
+.graph-toolbar{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+/* INDEX */
+.index-list{list-style:none;padding:0}
+.index-list li{padding:12px 20px;margin:6px 0;background:white;border-radius:12px;border:1.5px solid var(--border-lila);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px}
+.index-list li:hover{background:var(--lila-soft);transform:translateX(8px);box-shadow:0 4px 12px rgba(176,122,224,0.15)}
+.index-list .idx-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.toc-num{font-weight:700;color:var(--lila-dark);min-width:30px}
+/* SCROLLBAR */
+.page::-webkit-scrollbar{width:8px}
+.page::-webkit-scrollbar-track{background:rgba(200,160,240,0.1);border-radius:4px}
+.page::-webkit-scrollbar-thumb{background:var(--border-lila);border-radius:4px}
+.page::-webkit-scrollbar-thumb:hover{background:var(--lila)}
+/* MINI CANVAS GRID */
+.harmonics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.harmonic-card{border-radius:12px;padding:12px;cursor:pointer;transition:all 0.3s;text-align:center;border:2px solid transparent}
+.harmonic-card:hover{transform:scale(1.03);box-shadow:0 4px 16px rgba(176,122,224,0.2)}
+.harmonic-card.expanded{grid-column:1/-1;padding:20px}
+.harmonic-card canvas{border-radius:8px;width:100%;max-height:120px}
+/* Highlight styles */
+.user-hl-yellow{background:rgba(255,230,100,0.55);border-radius:2px;padding:0 1px}
+.user-hl-lila{background:rgba(200,160,255,0.5);border-radius:2px;padding:0 1px}
+.user-hl-menta{background:rgba(100,220,170,0.5);border-radius:2px;padding:0 1px}
+/* Two column layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.harmonics-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page{padding:16px 16px 80px}.harmonics-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- TOOLBAR -->
+<div id="toolbar">
+<button onclick="goToPage(0)" title="Portada">🏠</button>
+<button onclick="goToPage(1)" title="Índice">📑</button>
+<span style="width:1px;height:24px;background:var(--border-lila)"></span>
+<button id="hl-toggle" onclick="toggleHighlight()">✏️ Subrayar</button>
+<button class="hl-color-btn sel" style="background:rgba(255,230,100,0.55)" onclick="setHlColor(0,this)" title="Amarillo"></button>
+<button class="hl-color-btn" style="background:rgba(200,160,255,0.5)" onclick="setHlColor(1,this)" title="Lila"></button>
+<button class="hl-color-btn" style="background:rgba(100,220,170,0.5)" onclick="setHlColor(2,this)" title="Menta"></button>
+<button onclick="clearHighlights()" title="Borrar subrayados">🗑️</button>
+<span style="flex:1"></span>
+<button onclick="toggleFullscreen()">⛶</button>
+<span id="page-indicator" style="font-size:13px;color:var(--lila-dark);font-weight:600"></span>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+
+<!-- NAV -->
+<button class="nav-btn" id="prev-btn" onclick="prevPage()">❮</button>
+<button class="nav-btn" id="next-btn" onclick="nextPage()">❯</button>
+
+<!-- BOOK -->
+<div id="book-container">
+
+<!-- PAGE 0: COVER -->
+<div class="page cover-page active" data-page="0">
+<canvas id="cover-canvas"></canvas>
+<div class="float-dot" style="width:60px;height:60px;background:var(--lila);top:10%;left:15%;animation-delay:0s"></div>
+<div class="float-dot" style="width:40px;height:40px;background:var(--melocoton);top:20%;right:20%;animation-delay:1s"></div>
+<div class="float-dot" style="width:50px;height:50px;background:var(--rosa);bottom:25%;left:25%;animation-delay:2s"></div>
+<div class="float-dot" style="width:35px;height:35px;background:var(--celeste);bottom:15%;right:15%;animation-delay:3s"></div>
+<div class="float-dot" style="width:45px;height:45px;background:var(--menta-accent);top:40%;left:8%;animation-delay:1.5s"></div>
+<div class="float-dot" style="width:30px;height:30px;background:var(--lila-border);top:60%;right:10%;animation-delay:2.5s"></div>
+<div style="z-index:2;position:relative">
+<div style="font-size:5rem;margin-bottom:10px">🎵</div>
+<h1>CUADERNO — CUERDAS TENSAS</h1>
+<p class="subtitle">Física Ondulatoria · Modos de Vibración</p>
+<div style="width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--lila),var(--melocoton),transparent);margin:16px auto"></div>
+<p class="authors">© María Fernanda Mora | Salomé Muñoz</p>
+</div>
+</div>
+
+<!-- PAGE 1: INDEX -->
+<div class="page" data-page="1">
+<h2 class="chapter-title">📑 Índice de Contenidos</h2>
+<ul class="index-list">
+<li onclick="goToPage(2)"><div class="idx-icon" style="background:#E8F4FF">🎸</div><span class="toc-num">1</span>Velocidad de Onda en una Cuerda Tensa</li>
+<li onclick="goToPage(3)"><div class="idx-icon" style="background:#F3E8FF">📐</div><span class="toc-num">2</span>Deducción de la Velocidad de Propagación</li>
+<li onclick="goToPage(4)"><div class="idx-icon" style="background:#E8FFF5">🌊</div><span class="toc-num">3</span>Ondas Estacionarias en una Cuerda</li>
+<li onclick="goToPage(5)"><div class="idx-icon" style="background:#FFF0E8">🎻</div><span class="toc-num">4</span>Ejemplo: Afinación de una Cuerda de Violín</li>
+<li onclick="goToPage(6)"><div class="idx-icon" style="background:#FFF0F5">🔬</div><span class="toc-num">5</span>Simulaciones Interactivas</li>
+<li onclick="goToPage(7)"><div class="idx-icon" style="background:#E8F4FF">🎵</div><span class="toc-num">6</span>Superposición de Modos Normales</li>
+<li onclick="goToPage(8)"><div class="idx-icon" style="background:#F3E8FF">⚡</div><span class="toc-num">7</span>Velocidad vs Tensión</li>
+<li onclick="goToPage(9)"><div class="idx-icon" style="background:#E8FFF5">🎼</div><span class="toc-num">8</span>Armónicos Interactivos</li>
+<li onclick="goToPage(10)"><div class="idx-icon" style="background:#FFF0E8">📊</div><span class="toc-num">9</span>Gráficas Interactivas HD</li>
+<li onclick="goToPage(11)"><div class="idx-icon" style="background:#FFF0F5">🔊</div><span class="toc-num">10</span>Resonancia y Espectro de Fourier</li>
+<li onclick="goToPage(12)"><div class="idx-icon" style="background:#E8F4FF">🗺️</div><span class="toc-num">11</span>Mapa de Calor y Conclusiones</li>
+</ul>
+</div>

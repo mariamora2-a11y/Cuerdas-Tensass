@@ -1,0 +1,139 @@
+
+<!-- PAGE 5: EJEMPLO VIOLIN -->
+<div class="page" data-page="5">
+<h2 class="chapter-title">🎻 Capítulo 4: Ejemplo — Afinación de una Cuerda de Violín</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Enunciado</h3>
+<p>Una cuerda de violín tiene una longitud de \(0{,}35\;m\) y se afina para un concierto en Sol, con \(f_{\text{sol}} = 392\;Hz\). ¿Dónde debe colocar su dedo el violinista para tocar en un concierto la nota La, con \(f_{\text{la}} = 440\;Hz\)?</p>
+<p>Si esta posición permanece correcta a un medio del ancho de un dedo (es decir, dentro de \(0{,}6\;cm\)), ¿cuál es el máximo cambio porcentual permisible en la tensión de la cuerda?</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Solución — Parte a)</h3>
+<p>De acuerdo a la figura, la frecuencia fundamental para cada nota es:</p>
+<div class="formula-box">$$f_{\text{sol}} = \frac{1}{2L}\sqrt{\frac{T}{\mu}} \qquad f_{\text{la}} = \frac{1}{2l}\sqrt{\frac{T}{\mu}}$$</div>
+<p>Dividiendo las dos frecuencias (la tensión \(T\) y la densidad \(\mu\) son las mismas):</p>
+<div class="formula-box">$$\frac{f_{\text{sol}}}{f_{\text{la}}} = \frac{l}{L}$$</div>
+<p>Despejando la longitud \(l\):</p>
+<div class="formula-box">$$l = \left(\frac{f_{\text{sol}}}{f_{\text{la}}}\right)L = \left(\frac{392\;Hz}{440\;Hz}\right)(0{,}35\;m) = 0{,}3118\;m \approx 31{,}2\;cm$$</div>
+<p>✅ Luego, el dedo debe ser colocado a una distancia de <strong>31,2 cm</strong> desde el puente.</p>
+</div>
+
+<div class="section-box bg-cream">
+<h3 class="section-title">Solución — Parte b)</h3>
+<p>La posición puede variar en \(\pm 0{,}3\;cm = \pm 0{,}003\;m\).</p>
+<p>Rango de longitudes: \(l = 0{,}3118 \pm 0{,}003\;m\)</p>
+<p>Como \(f = \frac{1}{2l}\sqrt{T/\mu}\) y necesitamos que la frecuencia se mantenga en 440 Hz, podemos usar \(f \propto \sqrt{T}/l\):</p>
+<div class="formula-box">$$\frac{\Delta T}{T} = 2\frac{\Delta l}{l} = 2 \times \frac{0{,}003}{0{,}3118} \approx 0{,}0192 = 1{,}92\%$$</div>
+<p>✅ El máximo cambio porcentual permisible en la tensión es aproximadamente <strong>1,92%</strong>.</p>
+<div class="note-correction">📝 Nota: Se usa diferenciación logarítmica de \(f = \frac{1}{2l}\sqrt{T/\mu}\). Como la frecuencia debe mantenerse constante al cambiar \(l\), se requiere ajustar \(T\). La relación \(\Delta T/T \approx 2\Delta l / l\) proviene de \(T \propto l^2\) a frecuencia constante.</div>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>Las notas musicales corresponden a frecuencias específicas; la longitud efectiva de la cuerda determina la frecuencia.</li>
+<li>La precisión en la posición del dedo es crítica: un error de milímetros afecta la afinación.</li>
+<li>La relación entre tensión y longitud muestra la sensibilidad del sistema.</li>
+</ul>
+</div>
+</div>
+
+<!-- PAGE 6: SIMULACIONES INTERACTIVAS -->
+<div class="page" data-page="6">
+<h2 class="chapter-title">🔬 Capítulo 5: Simulaciones Interactivas</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">Introducción</h3>
+<p>A continuación puedes interactuar con simuladores de <strong>ondas estacionarias en una cuerda</strong>. Modifica los parámetros para observar cómo cambian las propiedades de la onda.</p>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎸 Simulador 1: Cuerda Vibrante en Tiempo Real</h3>
+<canvas id="sim1-canvas" width="800" height="300" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div id="sim1-info" style="text-align:center;margin:10px 0;font-weight:600;color:var(--lila-dark);font-size:1.05rem"></div>
+<div class="slider-group"><label>Tensión T (N):</label><input type="range" id="sim1-T" min="10" max="500" value="100" oninput="updateSim1()"><span class="val" id="sim1-T-val">100 N</span></div>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="sim1-mu" min="1" max="50" value="10" oninput="updateSim1()"><span class="val" id="sim1-mu-val">0.010 kg/m</span></div>
+<div class="slider-group"><label>Longitud L (m):</label><input type="range" id="sim1-L" min="5" max="30" value="20" oninput="updateSim1()"><span class="val" id="sim1-L-val">2.0 m</span></div>
+<div class="slider-group"><label>Modo n:</label><input type="range" id="sim1-n" min="1" max="5" value="1" oninput="updateSim1()"><span class="val" id="sim1-n-val">1</span></div>
+<div style="text-align:center;margin-top:10px">
+<button class="sim-btn" id="sim1-play" onclick="toggleSim1()">▶ Play</button>
+</div>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎵 Simulador 2: Superposición de Modos Normales</h3>
+<canvas id="sim2-canvas" width="800" height="300" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div class="slider-group"><label>Amplitud Modo 1:</label><input type="range" id="sim2-a1" min="0" max="100" value="100" oninput="updateSim2()"><span class="val" id="sim2-a1-val">1.0</span></div>
+<div class="slider-group"><label>Amplitud Modo 2:</label><input type="range" id="sim2-a2" min="0" max="100" value="50" oninput="updateSim2()"><span class="val" id="sim2-a2-val">0.5</span></div>
+<div class="slider-group"><label>Amplitud Modo 3:</label><input type="range" id="sim2-a3" min="0" max="100" value="30" oninput="updateSim2()"><span class="val" id="sim2-a3-val">0.3</span></div>
+<div style="text-align:center;margin-top:8px">
+<button class="sim-btn" onclick="toggleMode(1)">Modo 1</button>
+<button class="sim-btn" onclick="toggleMode(2)">Modo 2</button>
+<button class="sim-btn" onclick="toggleMode(3)">Modo 3</button>
+<button class="sim-btn secondary" id="sim2-play" onclick="toggleSim2()">▶ Play</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 7: MÁS SIMULACIONES -->
+<div class="page" data-page="7">
+<h2 class="chapter-title">⚡ Capítulo 6: Velocidad vs Tensión y Simulaciones Avanzadas</h2>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">⚡ Simulador 3: Velocidad vs Tensión Visual</h3>
+<canvas id="sim3-canvas" width="800" height="250" style="width:100%;background:linear-gradient(135deg,var(--bg),#F3E8FF);border:1px solid var(--border-lila)"></canvas>
+<div id="sim3-info" style="text-align:center;margin:10px 0;font-weight:600;color:var(--lila-dark);font-size:1.1rem"></div>
+<div class="slider-group"><label>Tensión T (N):</label><input type="range" id="sim3-T" min="5" max="500" value="100" oninput="updateSim3()"><span class="val" id="sim3-T-val">100 N</span></div>
+<div class="slider-group"><label>Densidad μ (kg/m):</label><input type="range" id="sim3-mu" min="1" max="50" value="10" oninput="updateSim3()"><span class="val" id="sim3-mu-val">0.010 kg/m</span></div>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🎼 Simulador 4: Armónicos Interactivos (n=1 a n=6)</h3>
+<div class="harmonics-grid" id="harmonics-grid">
+</div>
+<div id="harmonic-detail" style="display:none;background:white;border-radius:14px;padding:20px;margin-top:16px;border:2px solid var(--border-lila)">
+<canvas id="harmonic-detail-canvas" width="700" height="200" style="width:100%;border-radius:10px"></canvas>
+<div id="harmonic-detail-info" style="text-align:center;margin-top:10px;font-weight:600;color:var(--lila-dark)"></div>
+<button class="sim-btn secondary" onclick="closeHarmonicDetail()" style="display:block;margin:10px auto 0">Cerrar</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 8: RESONANCIA -->
+<div class="page" data-page="8">
+<h2 class="chapter-title">🔊 Capítulo 7: Resonancia</h2>
+
+<div class="section-box bg-celeste">
+<h3 class="section-title">¿Qué es la Resonancia?</h3>
+<p>La <strong>resonancia</strong> ocurre cuando la frecuencia de excitación coincide con una de las frecuencias naturales del sistema. En una cuerda tensa, las frecuencias naturales son los armónicos \(f_n = nf_1\).</p>
+<p>Cuando se alcanza la resonancia, la amplitud de vibración aumenta drásticamente, ya que la energía se transfiere de manera óptima al sistema.</p>
+</div>
+
+<div class="sim-container">
+<h3 class="section-title" style="text-align:center">🔊 Simulador 5: Resonancia</h3>
+<canvas id="sim5-canvas" width="800" height="280" style="width:100%;background:var(--bg);border:1px solid var(--border-lila)"></canvas>
+<div id="sim5-info" style="text-align:center;margin:10px 0;font-weight:600;font-size:1.1rem"></div>
+<div class="slider-group"><label>Frecuencia excitación (Hz):</label><input type="range" id="sim5-freq" min="1" max="300" value="50" oninput="updateSim5()"><span class="val" id="sim5-freq-val">50 Hz</span></div>
+<div class="slider-group"><label>f₁ natural (Hz):</label><input type="range" id="sim5-f1" min="10" max="100" value="50" oninput="updateSim5()"><span class="val" id="sim5-f1-val">50 Hz</span></div>
+<div id="sim5-resonance" style="text-align:center;padding:8px;border-radius:10px;margin-top:8px;font-weight:700;font-size:1.1rem;transition:all 0.3s"></div>
+</div>
+
+<div class="section-box bg-menta">
+<h3 class="section-title">Fórmulas de Resonancia</h3>
+<div class="formula-box">$$f_n = n \cdot f_1 = \frac{n}{2L}\sqrt{\frac{T}{\mu}}$$</div>
+<p>La amplitud en resonancia es teóricamente infinita para un sistema sin amortiguamiento. En la práctica, el amortiguamiento limita la amplitud máxima.</p>
+<div class="formula-box">$$A_{\text{res}} = \frac{F_0}{2m\omega_1 \gamma}$$</div>
+<p>donde \(\gamma\) es el coeficiente de amortiguamiento y \(F_0\) es la amplitud de la fuerza de excitación.</p>
+</div>
+
+<div class="section-box bg-rosa">
+<h3 class="section-title">Conclusiones</h3>
+<ul style="margin-left:20px">
+<li>La resonancia amplifica enormemente la vibración cuando la frecuencia externa coincide con una frecuencia natural.</li>
+<li>En instrumentos musicales, la resonancia es el principio fundamental de producción de sonido.</li>
+<li>El amortiguamiento es esencial para evitar amplitudes destructivas.</li>
+</ul>
+</div>
+</div>
